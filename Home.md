@@ -1,4 +1,3 @@
-````carousel
 # Home 
 
 ![Tadpole OS Logo](https://raw.githubusercontent.com/DDS-Solutions/AI-TadPole-OS/main/.github/assets/Github%20Social%20Preview%20Tadpole%20OS_V2.png)
