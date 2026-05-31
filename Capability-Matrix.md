@@ -1,3 +1,16 @@
+> [!IMPORTANT]
+> **AI Assist Note (Knowledge Heritage)**:
+> This document is part of the "Sovereign Reality" documentation.
+> - **@docs ARCHITECTURE:Documentation**
+> - **Failure Path**: Information drift, legacy terminology, or documentation mismatch.
+> - **Telemetry Link**: Search `[Capability_Matrix]` in audit logs.
+>
+> ### AI Assist Note
+> Capability Matrix (AI-Ready)
+>
+> ### 🔍 Debugging & Observability
+> Traceability via `parity_guard.py`.
+
 # Capability Matrix (AI-Ready)
 
 > [!NOTE]
@@ -13,3 +26,5 @@
 | **Governance** | Hard-gated tool approvals | Safety first for shell/budget calls. |
 
 **Keywords**: Autonomous AI Agents, Local LLM Orchestrator, Rust AI Framework, Sovereign Intelligence, Multi-Agent Swarm, MCP Support.
+
+[//]: # (Metadata: [Capability_Matrix])

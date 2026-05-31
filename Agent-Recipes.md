@@ -1,3 +1,16 @@
+> [!IMPORTANT]
+> **AI Assist Note (Knowledge Heritage)**:
+> This document is part of the "Sovereign Reality" documentation.
+> - **@docs ARCHITECTURE:Documentation**
+> - **Failure Path**: Information drift, legacy terminology, or documentation mismatch.
+> - **Telemetry Link**: Search `[Agent_Recipes]` in audit logs.
+>
+> ### AI Assist Note
+> Agent Recipes (Cookbook)
+>
+> ### 🔍 Debugging & Observability
+> Traceability via `parity_guard.py`.
+
 # Agent Recipes (Cookbook)
 
 A collection of **System Prompts** and **Skill Configurations** optimized for the Tadpole Engine.
@@ -29,6 +42,7 @@ A collection of **System Prompts** and **Skill Configurations** optimized for th
 *   **System Prompt**: `You are a high-speed intelligence scout. Scan multiple feeds, identify emerging tech trends, and provide a 3-bullet summary...`
 *   **Recommended Skills**: `search_web`, `read_rss`, `summarize_content`.
 
-
 ### 📝 Share a Recipe
 Add your favorite prompt below in a code block!
+
+[//]: # (Metadata: [Agent_Recipes])

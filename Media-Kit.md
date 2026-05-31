@@ -1,3 +1,16 @@
+> [!IMPORTANT]
+> **AI Assist Note (Knowledge Heritage)**:
+> This document is part of the "Sovereign Reality" documentation.
+> - **@docs ARCHITECTURE:Documentation**
+> - **Failure Path**: Information drift, legacy terminology, or documentation mismatch.
+> - **Telemetry Link**: Search `[Media_Kit]` in audit logs.
+>
+> ### AI Assist Note
+> Media & Press Kit
+>
+> ### 🔍 Debugging & Observability
+> Traceability via `parity_guard.py`.
+
 # Media & Press Kit
 
 Use these assets when sharing Tadpole-OS with the world.
@@ -14,3 +27,5 @@ Use these assets when sharing Tadpole-OS with the world.
 
 ---
 **Official Hashtags**: `#TadpoleOS #SovereignIntelligence #LocalAI`
+
+[//]: # (Metadata: [Media_Kit])
