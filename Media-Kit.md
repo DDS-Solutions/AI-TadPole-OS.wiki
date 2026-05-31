@@ -16,7 +16,7 @@
 Use these assets when sharing Tadpole-OS with the world.
 
 ### 🎨 Branding
-*   **Logo (PNG)**: [Download High-Res](https://raw.githubusercontent.com/DDS-Solutions/AI-TadPole-OS/main/Tadpole-OS%20Logo.png)
+*   **Logo (PNG)**: [Download High-Res](https://raw.githubusercontent.com/DDS-Solutions/AI-Tadpole-OS/main/public/assets/tadpole_logo.png)
 *   **Primary Color**: `#00FF41` (Matrix Green / Sovereign Neon)
 *   **Secondary Color**: `#0D0D0D` (Deep Void)
 
