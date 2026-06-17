@@ -1,4 +1,4 @@
 ---
-**AI-Tadpole-OS Wiki** • Deployment: SMB Local Node • Status: verified • Version: 1.1.180 • Last Synced: 2026-06-17 (commit 965f4faa)
+**AI-Tadpole-OS Wiki** • Deployment: SMB Local Node • Status: verified • Version: 1.1.181 • Last Synced: 2026-06-17 (commit d614ace9)
 [Report Drift](https://github.com/DDS-Solutions/AI-TadPole-OS/issues/new?template=wiki-drift.yml) • [Main Repo](https://github.com/DDS-Solutions/AI-TadPole-OS) • [Glossary](../GLOSSARY.md)
 ---
