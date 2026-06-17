@@ -2,8 +2,8 @@
 title: "Network Boundaries"
 tier: "3"
 status: "verified"
-version: "1.1.165"
-last-verified: "2026-06-11"
+version: "1.2.0"
+last-verified: "2026-06-17"
 commit: "b1c347b1"
 network-badge: "optional"
 risk-tags:

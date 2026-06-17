@@ -2,8 +2,8 @@
 title: "Glossary"
 tier: "reference"
 status: "verified"
-version: "1.1.165"
-last-verified: "2026-06-11"
+version: "1.2.0"
+last-verified: "2026-06-17"
 commit: "b1c347b1"
 network-badge: "none"
 risk-tags: []
@@ -334,6 +334,54 @@ Return Value: N/A
 Side Effects: N/A
 Failure Conditions: N/A
 
+### KnowledgeEntry
+[Tier 1: Operator]
+Type: struct
+Purpose: Represents a single record of institutional memory stored in the Institutional Knowledge Store.
+Parameters:
+- id (String): Definition: Unique UUID v4 identifying the entry.
+- text (String): Definition: The raw content snippet.
+- topic (String): Definition: Categorical classification or tag.
+- cluster_id (Option<String>): Definition: Optional cluster/project workspace context.
+- source_node_id (Option<String>): Definition: The Bunker node that authored this entry.
+- source_agent_id (Option<String>): Definition: The agent that authored this entry.
+- content_hash (String): Definition: SHA-256 fingerprint for deduplication.
+- confidence (f32): Definition: Accuracy score (0.0 to 1.0) decays over time unless human-confirmed.
+- human_confirmed (bool): Definition: Flag indicating manual validation by an operator.
+- ttl (Option<i64>): Definition: Expiration timestamp.
+- created_at (i64): Definition: Creation timestamp.
+- access_count (i64): Definition: Number of times this node has been read.
+- concept_type (String): Definition: OKF concept classification.
+- title (Option<String>): Definition: Descriptive header.
+- description (Option<String>): Definition: Extended documentation.
+- resource_uri (Option<String>): Definition: Canonical target link.
+- tags (Option<String>): Definition: Comma-separated descriptors.
+Return Value: N/A
+Side Effects: N/A
+Failure Conditions: N/A
+
+### AddKnowledgeRequest
+[Tier 1: Operator]
+Type: struct
+Purpose: Payload parameters for submitting a new knowledge asset to the IKS.
+Parameters:
+- text (String): Definition: Raw textual content of the knowledge node.
+- topic (String): Definition: General category.
+- cluster_id (Option<String>): Definition: Optional cluster scope.
+- source_node_id (Option<String>): Definition: Local/remote node ID.
+- source_agent_id (Option<String>): Definition: Authoring agent ID.
+- confidence (Option<f32>): Definition: Initial confidence score.
+- ttl_days (Option<i64>): Definition: Number of days until expiry.
+- human_confirmed (Option<bool>): Definition: Pre-confirm flag.
+- concept_type (Option<String>): Definition: OKF concept type.
+- title (Option<String>): Definition: Descriptive title.
+- description (Option<String>): Definition: Extended description.
+- resource_uri (Option<String>): Definition: Canonical reference link.
+- tags (Option<String>): Definition: Tags.
+Return Value: N/A
+Side Effects: N/A
+Failure Conditions: N/A
+
 ---
 
 ## 🏗️ Enums
@@ -488,6 +536,12 @@ Type: Terminology
 Purpose: Client-side resilience mechanism that monitors communication failures inside service namespaces (e.g. `infra`, `engine`) and short-circuits further requests to prevent dashboard locks.
 Implementation Hook: `VITE_SYSTEM_BREAKER_FAILURE_THRESHOLD` / `VITE_SYSTEM_BREAKER_COOLDOWN_MS`
 
+### Context Compaction
+[Tier 2: Admin]
+Type: Terminology
+Purpose: The automated, $O(N)$ linear dialogue cleanup procedure that preserves system prompt limits by shrinking or omitting older turns' logs while leaving the last 4 turns raw.
+Implementation Hook: `ContextManager::compact` / `server-rs/src/agent/context_manager.rs`
+
 ### Department Lead
 [Tier 1: Operator]
 Type: Terminology
@@ -505,6 +559,12 @@ Implementation Hook: `SovereignChat` / `RunContext::department`
 Type: Terminology
 Purpose: The graceful server termination protocol that persists all live agent states to the database and cleanly exits the backend process.
 Implementation Hook: `POST /v1/engine/shutdown` / `routes::engine_control::shutdown_engine`
+
+### Institutional Knowledge Store (IKS)
+[Tier 1: Operator]
+Type: Terminology
+Purpose: The local, SQLite-backed repository managing swarm-wide insights, memory vectors, and validated operational procedures.
+Implementation Hook: `ResourceHub::knowledge_store` / `routes::knowledge`
 
 ### Kill Switch
 [Tier 3: Security]
@@ -527,6 +587,12 @@ Implementation Hook: `crypto.worker.ts` / `use_vault_store`
 [Tier 3: Security]
 > [!NOTE]
 > **Redirect**: This term has been renamed to **Secure Credentials Vault**. See [Secure Credentials Vault](#secure-credentials-vault) for the canonical definition.
+
+### Open Knowledge Format (OKF)
+[Tier 1: Operator]
+Type: Terminology
+Purpose: A standardized, self-describing draft specification (v0.1) for structuring institutional knowledge nodes with structured frontmatter metadata fields.
+Implementation Hook: `KnowledgeEntry` / `AddKnowledgeRequest`
 
 ### Parity Guard
 [Tier 2: Admin]

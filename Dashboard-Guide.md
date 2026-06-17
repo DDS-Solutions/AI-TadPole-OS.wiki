@@ -2,8 +2,8 @@
 title: "Dashboard Guide"
 tier: "1"
 status: "verified"
-version: "1.1.165"
-last-verified: "2026-06-11"
+version: "1.2.0"
+last-verified: "2026-06-17"
 commit: "b1c347b1"
 network-badge: "optional"
 risk-tags:
@@ -106,14 +106,26 @@ A real-time telemetry sidebar that visualizes the propagation of data and instru
 
 ---
 
-## 3. Swarm Visualizer (`Engine_Dashboard` + `Swarm_Visualizer`)
+## 3. Swarm Visualizer & Neural Map
 
-A real-time force-graph visualizer showing how your agents interact and how your project files depend on each other. The layout is managed by the page component `Engine_Dashboard` (defined in [`Engine_Dashboard.tsx:L29`](../src/pages/Engine_Dashboard.tsx#L29)) and visual rendering is driven by `Swarm_Visualizer` (defined in [`Swarm_Visualizer.tsx:L56`](../src/components/Swarm_Visualizer.tsx#L56)). Accessible via the **Engine** sidebar item.
+Tadpole OS provides two high-performance force-directed graph visualizers:
 
-- **Pulse Indicators**: Visualizes real-time communication messages via a 10Hz binary telemetry stream ([[Glossary#swarm-pulse|Swarm Pulse]]).
-- **Navigation Controls**: Move backward and forward through your traversal path, similar to web browser navigation.
-- **High-Res Export**: Download high-quality PNG charts of your workflow hierarchies directly from the canvas.
-- **Detach & Recall**: Pop the visualizer into a dedicated browser window for persistent multi-monitor oversight.
+### 3.1 Swarm Visualizer (`Swarm_Visualizer`)
+Exposes live virtual employee interactions, parent-child hierarchies, and task flow tracking. It pulses in real-time at 10Hz using system telemetry streams.
+
+### 3.2 Neural Map / Knowledge Graph (`KnowledgeGraph`)
+Exposes structural codebase references and semantic knowledge networks. Accessible via the **Neural Map** sidebar tab.
+- **Visual Mode HUD Toggle**: Switch between **Codebase Symbols** (Tree-sitter AST nodes, files, methods, dependencies) and the **Semantic OKF Graph** (IKS knowledge assets aligned with the Open Knowledge Format).
+- **Monochromatic Zinc Aesthetic**: Adheres to the strict Zinc theme scale; color variations indicate entity kinds, and thin Lucide icons denote concept types (e.g. database icon for table entries).
+- **Semantic Health Highlights**: Reserves vibrant colors for live states:
+  - **🟢 Verified Node**: Highlighting live status.
+  - **⚪ Active Node**: Focus ring outline.
+  - **🟡 Expiring Node**: Warning dot indicator.
+  - **🔴 Broken Link**: Red border indicating target reference config mismatch.
+- **BFS Pathfinder**: Computes and traces shortest call or dependency paths between symbols.
+- **Navigation Stack**: Browser-style Back/Forward stack controls to walk through nodes.
+
+---
 
 → *See [[Cost-Monitoring|§1]] for token cost tracking integrated into the dashboard.*
 → *See [[Kill-Switches|§1.2]] for emergency controls accessible from the dashboard header.*

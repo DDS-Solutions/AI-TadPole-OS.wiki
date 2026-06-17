@@ -2,8 +2,8 @@
 title: "RAG & Memory"
 tier: "2"
 status: "verified"
-version: "1.1.165"
-last-verified: "2026-06-11"
+version: "1.2.0"
+last-verified: "2026-06-17"
 commit: "b1c347b1"
 network-badge: "none"
 risk-tags:
@@ -53,7 +53,7 @@ When enabled, vectors are stored locally in `data/memory.lance/`.
 |-----------|------|-------------|
 | **Mission Knowledge** | `data/memory.lance/` | Per-mission document embeddings |
 | **Swarm Vault** | `ResourceHub::swarm_vault` | Global swarm-wide knowledge vault for cross-mission intelligence |
-| **Knowledge Store** | `ResourceHub::knowledge_store` | Persistent cross-cluster Institutional Knowledge Store |
+| **Knowledge Store** | `ResourceHub::knowledge_store` | Persistent cross-cluster Institutional Knowledge Store (IKS), supporting OKF-compliant frontmatter schemas (stored in SQLite columns `concept_type`, `title`, `description`, `resource_uri`, `tags`). |
 
 ### 2.2 Compilation
 
@@ -133,6 +133,11 @@ The engine maintains structural knowledge graphs for codebase awareness:
 
 These graphs enhance the agent's ability to understand file dependencies and locate relevant code symbols during development tasks.
 
+### 5.1 Force-Graph View Modes (HUD Toggle)
+The React dashboard supports swapping between visualizers directly from the HUD:
+- **Codebase Symbols Graph**: Visualizes functions, traits, structs, and dependency relationships.
+- **Semantic OKF Graph**: Visualizes IKS nodes mapped to Open Knowledge Format specifications. Employs monochromatic Zinc-scaled design tokens (`DESIGN_SYNERGY.md`) for concept types and reserves vibrant accents (`cyber-green`, `cyber-amber`, `cyber-red`) for live node verification and broken link anomalies.
+
 ---
 
 ## 6. Agent Scope & RAG Scope
@@ -145,6 +150,14 @@ The [[Glossary#rag-scope|RAG Scope]] defines the data ingestion context that lim
 
 → *See [[Virtual-Employees|§3]] for agent sandboxing and scope controls.*
 → *See [[Configuration|§7]] for LanceDB and sync interval settings.*
+
+---
+
+## 7. Swarm Context Compaction
+
+Tadpole OS implements dialogue context compaction in the `ContextManager` to keep LLM context within hardware boundaries:
+- **$O(N)$ Linear Compactor**: Iteratively filters dialogue history in linear time, stripping large code logs from older messages while leaving the last 4 reasoning turns fully intact.
+- **Resilient Fallback**: Employs a regex-based parser if LLM summarization fails, guaranteeing zero loss of structural turn coherence.
 
 ---
 
