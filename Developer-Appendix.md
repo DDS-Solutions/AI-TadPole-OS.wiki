@@ -14,7 +14,7 @@ risk-tags: ["RISK: MEDIUM"]
 This appendix is for **core developers and contributors** working on the Tadpole OS codebase. It provides an overview of the architecture, extension points, and testing infrastructure.
 
 > [!NOTE]
-> This page is a summary reference. For the full architectural specification, see [`ARCHITECTURE.md`](../docs/ARCHITECTURE.md) in the main repository.
+> This page is a summary reference. For the full architectural specification, see [`ARCHITECTURE.md`](../ARCHITECTURE.md) in the main repository.
 
 ---
 
@@ -174,9 +174,9 @@ This routes all LLM calls through a `NullProvider` that returns mock responses.
 
 ## 6. Contributing
 
-- See [`CONTRIBUTING.md`](../CONTRIBUTING.md) for contribution guidelines.
-- See [`DEVELOPMENT.md`](../DEVELOPMENT.md) for development setup details.
-- See [`CODE_OF_CONDUCT.md`](../CODE_OF_CONDUCT.md) for community standards.
+- See [`CONTRIBUTING.md`](../../CONTRIBUTING.md) for contribution guidelines.
+- See [`DEVELOPMENT.md`](../../DEVELOPMENT.md) for development setup details.
+- See [`CODE_OF_CONDUCT.md`](../../CODE_OF_CONDUCT.md) for community standards.
 
 ---
 

@@ -106,7 +106,7 @@ The dashboard tracks hardware safety and cloud costs in real-time:
 | Setting | Default | Description |
 |---------|---------|-------------|
 | `DEFAULT_AGENT_BUDGET_USD` [RISK: MEDIUM] | `1.0` | Per-agent spending cap in USD |
-| Budget enforcement engine | `SecurityHub::budget_guard` ([sec.rs:L31](../server-rs/src/state/hubs/sec.rs#L31)) | Persistent budget governance and metering |
+| Budget enforcement engine | `SecurityHub::budget_guard` ([sec.rs:L31](../../../server-rs/src/state/hubs/sec.rs#L31)) | Persistent budget governance and metering |
 
 When an agent exceeds its budget, a `BudgetExhausted` error ([[Glossary#runnererror|RunnerError]]) is raised and the mission transitions to `Failed` status.
 

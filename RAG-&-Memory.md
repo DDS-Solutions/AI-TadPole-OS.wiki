@@ -22,7 +22,7 @@ The data intelligence layer synchronizes your local folders and databases with t
 
 ### 1.1 Multi-Factor Scoring (MFS)
 
-Combines three scoring dimensions to find the most accurate records. Defined in [`rag_scoring.rs`](../server-rs/src/types/rag_scoring.rs):
+Combines three scoring dimensions to find the most accurate records. Defined in [`rag_scoring.rs`](../../../server-rs/src/types/rag_scoring.rs):
 
 | Factor | Weight | Description |
 |--------|--------|-------------|

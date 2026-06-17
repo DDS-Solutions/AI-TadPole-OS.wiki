@@ -28,8 +28,8 @@ Immediately halts all active agent thinking and execution loops and rejects pend
 
 | Property | Value |
 |----------|-------|
-| **Backend Handler** | `kill_agents` ([engine_control.rs:L34](../server-rs/src/routes/engine_control.rs#L34)) |
-| **Frontend Hook** | `handle_kill_switch` ([useOversightDashboard.ts:L153](../src/hooks/useOversightDashboard.ts#L153)) |
+| **Backend Handler** | `kill_agents` ([engine_control.rs:L34](../../../server-rs/src/routes/engine_control.rs#L34)) |
+| **Frontend Hook** | `handle_kill_switch` ([useOversightDashboard.ts:L153](../../../src/hooks/useOversightDashboard.ts#L153)) |
 | **API Endpoint** | `POST /v1/engine/kill` |
 | **Dashboard Button Path** | Oversight dashboard → header panel → **[Button] Halt Agents** |
 
@@ -56,15 +56,15 @@ Gracefully terminates the Axum service process, persisting all live agent states
 
 | Property | Value |
 |----------|-------|
-| **Backend Handler** | `shutdown_engine` ([engine_control.rs:L91](../server-rs/src/routes/engine_control.rs#L91)) |
-| **Frontend Hook** | `handle_kill_engine` ([useOversightDashboard.ts:L169](../src/hooks/useOversightDashboard.ts#L169)) |
+| **Backend Handler** | `shutdown_engine` ([engine_control.rs:L91](../../../server-rs/src/routes/engine_control.rs#L91)) |
+| **Frontend Hook** | `handle_kill_engine` ([useOversightDashboard.ts:L169](../../../src/hooks/useOversightDashboard.ts#L169)) |
 | **API Endpoint** | `POST /v1/engine/shutdown` |
 | **Dashboard Button Path** | Oversight dashboard → header panel → **[Button] Kill Engine** |
 
 **[Button] Kill Engine**
 - *Default state*: Enabled/Online.
 - *Visible location*: Oversight dashboard header panel.
-- *Observable side effect*: Prompts the user with `confirm_kill_engine` verification, **demands typing the uppercase word `"SHUTDOWN"` in the text input** ([useOversightDashboard.ts:L172-173](../src/hooks/useOversightDashboard.ts#L172-L173)), and then terminates the Axum service process via the `shutdown_engine` handler.
+- *Observable side effect*: Prompts the user with `confirm_kill_engine` verification, **demands typing the uppercase word `"SHUTDOWN"` in the text input** ([useOversightDashboard.ts:L172-173](../../../src/hooks/useOversightDashboard.ts#L172-L173)), and then terminates the Axum service process via the `shutdown_engine` handler.
 - *Keyboard shortcut*: None.
 - *Missing in build*: Always present.
 

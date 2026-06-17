@@ -139,7 +139,7 @@ Once the agent completes, review the generated draft on the **Workspaces** page 
 | `[Shortcut: 1-6]` | Quick-navigate to tabs (Dashboard, Org Chart, Standups, Workspaces, Docs, Settings) |
 
 > [!NOTE]
-> Keyboard shortcuts are active only when no input fields are focused. Cited in [useLayoutNavigation.ts:L51-83](../src/hooks/layout/useLayoutNavigation.ts#L51-L83).
+> Keyboard shortcuts are active only when no input fields are focused. Cited in [useLayoutNavigation.ts:L51-83](../../../src/hooks/layout/useLayoutNavigation.ts#L51-L83).
 
 ---
 

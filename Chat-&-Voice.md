@@ -101,7 +101,7 @@ The primary natural language interface for issuing directives to your virtual de
 | `[Shortcut: 1-6]` | Quick-navigate to tabs (when input fields are out of focus) |
 
 > [!NOTE]
-> Keyboard shortcuts cited in [`useLayoutNavigation.ts:L51-83`](../src/hooks/layout/useLayoutNavigation.ts#L51-L83).
+> Keyboard shortcuts cited in [`useLayoutNavigation.ts:L51-83`](../../../src/hooks/layout/useLayoutNavigation.ts#L51-L83).
 
 ### 1.4 Swarm Visualizer Integration
 

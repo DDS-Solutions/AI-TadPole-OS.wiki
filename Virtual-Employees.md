@@ -91,7 +91,7 @@ The primary interface for designing custom virtual employee profiles.
 
 ### 1.4 Reasoning Engine (Mythos)
 
-Tune the agent's internal monologue and reasoning settings (verified in [`ModelSlotConfig.tsx:L134-164`](../src/components/agent-config/ModelSlotConfig.tsx#L134-L164)):
+Tune the agent's internal monologue and reasoning settings (verified in [`ModelSlotConfig.tsx:L134-164`](../../../src/components/agent-config/ModelSlotConfig.tsx#L134-L164)):
 
 - **[Slider] Reasoning Depth**
   - *Default state*: `1` turn.
@@ -153,7 +153,7 @@ The [[Glossary#department-lead|Department Lead]] can recruit sub-agents to handl
 | Setting | Default | Description |
 |---------|---------|-------------|
 | `MAX_SWARM_DEPTH` [RISK: MEDIUM] | `5` | Hard limit on recursive agent-spawning depth. |
-| `MAX_AGENTS` [RISK: MEDIUM] | `50` | Registry limit for maximum concurrent agent identities. Code default is `50` (defined in [state/mod.rs:L547-551](../server-rs/src/state/mod.rs#L547-L551)). `.env.example` ships `100`. |
+| `MAX_AGENTS` [RISK: MEDIUM] | `50` | Registry limit for maximum concurrent agent identities. Code default is `50` (defined in [state/mod.rs:L547-551](../../../server-rs/src/state/mod.rs#L547-L551)). `.env.example` ships `100`. |
 
 > [!TIP]
 > **Recommended Max Depth**: 3 for standard office hardware. Deeper delegation increases memory usage and latency. The absolute maximum is 5.
