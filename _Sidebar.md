@@ -28,4 +28,4 @@
 
 ---
 
-*Version: 1.1.187 | [Main Repo](https://github.com/DDS-Solutions/AI-TadPole-OS/docs) | [Operations Manual](../OPERATIONS_MANUAL.md)*
+*Version: 1.1.188 | [Main Repo](https://github.com/DDS-Solutions/AI-TadPole-OS/docs) | [Operations Manual](../OPERATIONS_MANUAL.md)*
