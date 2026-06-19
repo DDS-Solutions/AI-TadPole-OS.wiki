@@ -121,6 +121,22 @@ Centralized coordination of local storage paths, department folders, and local f
   - *Keyboard shortcut*: None.
   - *Missing in build*: Always present.
 
+### 4a. Dynamic Environment Detection & OKF Governance
+
+To ensure safety during execution, Tadpole OS runs a dynamic telemetry engine to detect host runtime environments and validate them against security rules specified in Open Knowledge Format (OKF) playbooks:
+
+- **Dynamic Environment Detection**:
+  - Automatically probes the host for runtime sandboxes (`docker`, `wasm_sandbox`), execution interfaces (`tauri_shell`, `vs_code`, `jupyter_lab`), and orchestration environments (`k8s_node`, `headless`).
+  - Displays detected systems on the Workspaces dashboard using monochromatic Zinc-scaled badges.
+
+- **OKF Playbook Safety Gates**:
+  - Active workspaces are automatically scanned against required safety profiles specified in OKF playbooks (e.g. `requires: docker`, `requires k8s_node`).
+  - If a required environment is missing (e.g. Docker daemon is offline but a playbook requires containerization), the workspace validation transitions to `warning` or `critical`, rendering a high-contrast safety warning banner on the dashboard.
+
+- **Knowledge Playbook Auto-Mounting**:
+  - The engine resolves active OKF playbooks assigned to a cluster's ID and automatically mounts them to the cluster's directory on disk as a read-only local JSON file (`playbooks.json`), allowing local agents to access playbooks without making direct database calls.
+  - Active playbooks are rendered on the dashboard as clickable badges that deep-link to the **Semantic OKF Graph** page.
+
 → *See [[RAG-&-Memory|§1]] for local data synchronization details.*
 
 ---
