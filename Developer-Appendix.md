@@ -57,7 +57,12 @@ server-rs/
 │   │   └── hubs/          # comms.rs, gov.rs, reg.rs, res.rs
 │   ├── routes/            # HTTP handler implementations
 │   ├── agent/             # AgentRunner, provider integrations
-│   │   ├── runner/        # Core execution loop
+│   │   ├── runner/        # Core execution loop & swarm orchestration
+│   │   │   ├── a2a_ledger.rs   # Agent payment ledger
+│   │   │   ├── a2a_mailbox.rs  # Agent communication mailboxes
+│   │   │   ├── a2a_router.rs   # Financial router for agent requests
+│   │   │   ├── conductor.rs    # DAG plan generator & topological scheduler
+│   │   │   └── mod.rs
 │   │   ├── anthropic.rs   # Anthropic provider
 │   │   ├── gemini.rs      # Google Gemini provider
 │   │   └── groq.rs        # Groq provider
@@ -138,6 +143,15 @@ Future extensions for multi-tenant and OAuth-based authentication will hook into
 ### 4.8 Vault & Crypto Extensions
 
 Client-side cryptography (key derivation and encryption) is offloaded to a Web Worker in [`crypto.worker.ts`](file:///d:/TadpoleOS-Dev/src/workers/crypto.worker.ts). Custom encryption formats or key-stretching parameters can be configured there.
+
+### 4.9 Agent-to-Agent (A2A) Payments & Mailboxes
+
+Tadpole OS enables agents to pay peer agents for invoking sub-tasks. Developers can extend payment behaviors by working with:
+- **`A2aLedger`**: Interacts with the local SQLite `agent_transactions` database to create, commit, or roll back pending allocations.
+- **`A2aMailbox`**: Standardized buffer for inter-agent messages and payment challenges.
+- **`A2aRouter`**: Coordinates the routing of requests to target agent providers and handles payment gateway mappings.
+
+For transaction safety, developers should wrap payments in the Two-Phase Commit (2PC) pattern (`Prepare` $\rightarrow$ `Commit` / `Rollback`) to ensure zero balance leakage on failure.
 
 ---
 

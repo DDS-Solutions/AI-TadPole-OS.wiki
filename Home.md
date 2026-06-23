@@ -31,6 +31,7 @@ Learn how to direct virtual employees, manage active project goals, and coordina
 *   [[Chat-&-Voice|§1]] Chat & Voice Interfaces: Direct your virtual employees using `SovereignChat` and the `VoiceClient`.
 *   [[Projects-&-Missions|§1]] Projects & Missions: Understand the agent command chain, mission states, and limits.
 *   [[Daily-Workflows|§1]] Daily Workflows (SMB Examples): Real-world operations like invoice review and document analysis.
+*   [[AI-Tadpole-OS-Orchestration|§1]] AI-Tadpole-OS Swarm Orchestration Guide: Conductor DAG planning, System 1 fast-path, context sandboxing, and model slot-swapping.
 
 ---
 
@@ -43,6 +44,7 @@ Learn how to install Tadpole-OS, manage provider endpoints, configure custom pro
 *   [[Virtual-Employees|§1]] Virtual Employees: Designing custom employee profiles, scopes, and tuning the Mythos reasoning engine.
 *   [[RAG-&-Memory|§1]] RAG & Memory: Configuring local vector storage (LanceDB) and synchronizing shared knowledge.
 *   [[Updates-&-Backups|§1]] Updates & Backups: Keep your node updated, back up SQLite databases, and configure fallbacks.
+*   [[A2A-Economics|§1]] A2A Economics Guide: Two-Phase Commit (2PC) transactions, mailboxes, and agent transaction routing.
 
 ---
 
