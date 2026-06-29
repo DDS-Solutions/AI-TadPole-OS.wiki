@@ -77,19 +77,21 @@ Agent-to-agent communication is structured around **Mailboxes** and routed via t
 
 ## 4. SQLite Transaction Ledger
 
-All financial transactions are persisted to the local database in the `agent_transactions` table. This provides a non-repudiable audit trail of all swarm expenditures.
+All financial transactions are persisted to the local database in the `transaction_ledger` table. This provides a non-repudiable audit trail of all swarm expenditures.
 
 ### Database Schema Reference
 
 | Field | Type | Description |
 |:---|:---|:---|
-| `id` | TEXT (UUID) | Unique transaction identifier |
-| `mission_id` | TEXT | Correlation ID for the swarm mission |
-| `sender_agent_id` | TEXT | ID of the paying agent |
-| `recipient_agent_id` | TEXT | ID of the receiving agent |
-| `amount` | REAL | Locked transaction amount (USD) |
-| `status` | TEXT | `Pending`, `Committed`, or `RolledBack` |
-| `created_at` | INTEGER | Millisecond timestamp |
+| `id` | TEXT | Unique transaction identifier (UUID) |
+| `transaction_type` | TEXT | Type of transaction (`TRANSFER`, `BUY`, `SELL`, `FEE`) |
+| `buyer_address` | TEXT | Address of the paying agent (`local:agent_id` or `web3:address`) |
+| `seller_address` | TEXT | Address of the receiving agent (`local:agent_id` or `web3:address`) |
+| `asset_id` | TEXT | Optional reference to a specific registered asset |
+| `amount` | INTEGER | Transaction amount (u64 representation, e.g., micro-USDC) |
+| `status` | TEXT | `PENDING`, `COMMITTED`, or `ROLLED_BACK` |
+| `audit_signature` | TEXT | Cryptographic signature of the transaction hash |
+| `created_at` | INTEGER | Unix epoch timestamp (seconds) |
 
 ---
 

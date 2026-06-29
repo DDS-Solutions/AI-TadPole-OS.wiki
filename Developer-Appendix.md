@@ -147,7 +147,7 @@ Client-side cryptography (key derivation and encryption) is offloaded to a Web W
 ### 4.9 Agent-to-Agent (A2A) Payments & Mailboxes
 
 Tadpole OS enables agents to pay peer agents for invoking sub-tasks. Developers can extend payment behaviors by working with:
-- **`A2aLedger`**: Interacts with the local SQLite `agent_transactions` database to create, commit, or roll back pending allocations.
+- **`A2aLedger`**: Interacts with the local SQLite `transaction_ledger` database to create, commit, or roll back pending allocations.
 - **`A2aMailbox`**: Standardized buffer for inter-agent messages and payment challenges.
 - **`A2aRouter`**: Coordinates the routing of requests to target agent providers and handles payment gateway mappings.
 
