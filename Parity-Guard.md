@@ -49,7 +49,7 @@ The script evaluates and alerts on **five specific drift types**:
 | # | Drift Type | Check | Severity |
 |---|-----------|-------|----------|
 | 1 | **Axum Route Drift** | Flags endpoints in `server-rs/src/router.rs` missing from `docs/openapi.yaml` | Error (`/v1` routes) / Warning (legacy routes) |
-| 2 | **Environmental Drift** | Flags `std::env::var("VAR")` calls in Rust code not declared in `server-rs/.env.example` | Error |
+| 2 | **Environmental Drift** | Flags `std::env::var("VAR")` calls in Rust code not declared in `.env.example` | Error |
 | 3 | **Manifest Drift** | Validates `data/skills/*.json` manifests to ensure their designated execution scripts exist on disk | Error |
 | 4 | **Documentation Drift** | Evaluates `@docs` tags in Rust code; if code changes occur, requires corresponding markdown file timestamp updates | Warning |
 | 5 | **API Doc Drift** | Checks if `API_REFERENCE.md` timestamps lag behind `openapi.yaml` modifications | Error |
@@ -95,7 +95,7 @@ Audit Complete. Errors found: 2
 > **Parity Guard validates main-repo docs; wiki sync is a separate step.** The `parity_guard.py` script does not consume `OPERATIONS_MANUAL.md` or wiki pages directly. It runs independent AST scans against:
 > - Rust source directories (`server-rs/src/`)
 > - OpenAPI specification (`docs/openapi.yaml`)
-> - Environment templates (`server-rs/.env.example`)
+> - Environment templates (`.env.example`)
 > - Skill manifests (`data/skills/*.json`)
 
 ### 5.1 What Parity Guard Does NOT Check
@@ -129,7 +129,7 @@ If Parity Guard flags a symbol as **orphan** (present in docs but not in code, o
 |----------|--------|
 | Symbol exists in code but not docs | Add to `openapi.yaml` or `API_REFERENCE.md` |
 | Symbol exists in docs but not code | Remove from docs, or mark `[INTERNAL]` if it's a planned feature |
-| Environment variable used but undocumented | Add to `server-rs/.env.example` |
+| Environment variable used but undocumented | Add to `.env.example` |
 | Skill manifest references missing script | Create the script or remove the manifest |
 
 → *See [[Configuration|§1]] for environment variable reference.*

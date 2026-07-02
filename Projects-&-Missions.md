@@ -83,7 +83,7 @@ Swarm missions transition through a strict state machine representing different 
 
 ## 3. Workspace Cluster Limits
 
-To prevent system overload on local nodes, the maximum number of concurrent projects is capped by the `MAX_CLUSTERS` [RISK: MEDIUM] engine setting (default: `10` in code [`state/mod.rs:L552-556`](../../../server-rs/src/state/mod.rs#L552-L556) and [`.env.example:L18`](../../../server-rs/.env.example#L18)).
+To prevent system overload on local nodes, the maximum number of concurrent projects is capped by the `MAX_CLUSTERS` [RISK: MEDIUM] engine setting (default: `10` in code [`state/mod.rs:L552-556`](../../../server-rs/src/state/mod.rs#L552-L556) and [`.env.example`](../../.env.example)).
 
 If the active workspace count matches this limit:
 - Any attempts by the operator to initialize a new project workspace are **blocked**.
