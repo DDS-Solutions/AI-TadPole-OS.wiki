@@ -205,9 +205,31 @@ npm run graph:blast -- --path server-rs/src/routes/intelligence.rs --name get_bl
 npm run graph:export
 ```
 
+To enforce documentation parity and auto-fix drifted docstring symbols:
+
+```powershell
+# Validate all files (warn-only)
+cargo run --bin graph_query -- validate
+
+# Validate only git-modified files (fast pre-commit)
+cargo run --bin graph_query -- validate --diff
+
+# Auto-fix drifted symbol names via Jaro-Winkler similarity
+cargo run --bin graph_query -- validate --fix
+
+# Strict mode: exit code 1 on any failure (CI gate)
+cargo run --bin graph_query -- validate --strict
+
+# Export blast radius as Mermaid or interactive HTML
+cargo run --bin graph_query -- blast --name SymbolName --format mermaid
+cargo run --bin graph_query -- blast --name SymbolName --format html
+```
+
+See [`CLI_TOOLS.md`](../CLI_TOOLS.md#graph-intelligence-cli-graph_query) for the full subcommand reference.
+
 ---
 
 **Complete Lexicon**: For the authoritative technical breakdown, see the main repository [`GLOSSARY.md`](../GLOSSARY.md). Every `[[Glossary#term|term]]` link on this page resolves to an entry there.
 
-<!-- Last verified against commit b1c347b1 on 2026-06-11 -->
+<!-- Last verified against commit d549a5a8 on 2026-07-11 -->
 [//]: # (wiki-page: Developer-Appendix)
