@@ -148,6 +148,7 @@ Parameters:
 - tool_cache (`Arc<parking_lot::Mutex<crate::agent::runner::tools::cache::SharedToolCache>>`): Definition: Shared cache for read-only tool results.
 - conflict_manager (`Arc<crate::security::conflict::ConflictManager>`): Definition: Registry for conflict locks during concurrent file operations.
 - blueprint_cache (`tokio::sync::OnceCell<Arc<crate::services::blueprint_service::Blueprint>>`): Definition: Cached codebase blueprint for System 2 indexing.
+- payment_router (`Arc<crate::agent::runner::a2a_router::PaymentRouter>`): Definition: PaymentRouter managing local mock transactions, L3 hybrid blockchain exits, economic zones, and daily spend limit checks.
 Return Value: N/A
 Side Effects: N/A
 Failure Conditions: N/A

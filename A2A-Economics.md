@@ -70,8 +70,8 @@ sequenceDiagram
 ## 3. Mailbox Protocol and Message Routing
 
 Agent-to-agent communication is structured around **Mailboxes** and routed via the **A2A Router**:
-- **Mailboxes (`a2a_mailbox.rs`)**: Every active agent has a secure message mailbox to queue incoming task requests, coordination status updates, and payment validation challenges.
-- **Routing (`a2a_router.rs`)**: Inspects service requests, checks the availability of matching specialist profiles, negotiates pricing according to capabilities, and initializes the 2PC sequence before forwarding the payload.
+- **Mailboxes (`a2a_mailbox.rs`)**: Every active agent has a secure message mailbox to queue incoming task requests, coordination status updates, and payment validation challenges. In alignment with standard A2A specifications, envelopes sent via mailboxes preserve the model's active reasoning traces and list of file artifacts.
+- **Routing & Budget Guards (`a2a_router.rs`)**: Handles transaction routing and evaluates daily spend limit caps across Economic Zones (Dev, Staging, Prod). The global `PaymentRouter` checks the limit by summing up both confirmed expenditures and pending locked amounts from `transaction_locks` before initiating the 2PC prepare sequence.
 
 ---
 
