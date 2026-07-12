@@ -172,3 +172,6 @@ For vault and credential features to function, the browser requires a **Secure C
 
 <!-- Last verified against commit b1c347b1 on 2026-06-11 -->
 [//]: # (wiki-page: Network-Boundaries)
+
+
+[//]: # (Metadata: [wiki-security])

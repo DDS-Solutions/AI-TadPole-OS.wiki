@@ -141,3 +141,6 @@ If Parity Guard flags a symbol as **orphan** (present in docs but not in code, o
 
 <!-- Last verified against commit b1c347b1 on 2026-06-11 -->
 [//]: # (wiki-page: Parity-Guard)
+
+
+[//]: # (Metadata: [wiki-security])

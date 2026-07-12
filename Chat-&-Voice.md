@@ -201,3 +201,6 @@ A voice-driven extension providing hands-free inputs and a dedicated "Standup Me
 
 <!-- Last verified against commit b1c347b1 on 2026-06-11 -->
 [//]: # (wiki-page: Chat-&-Voice)
+
+
+[//]: # (Metadata: [wiki-ops])

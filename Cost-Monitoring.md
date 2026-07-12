@@ -143,3 +143,6 @@ The engine tracks tokens globally via `GovernanceHub::tpm_accumulator` ([gov.rs:
 
 <!-- Last verified against commit b1c347b1 on 2026-06-11 -->
 [//]: # (wiki-page: Cost-Monitoring)
+
+
+[//]: # (Metadata: [wiki-security])

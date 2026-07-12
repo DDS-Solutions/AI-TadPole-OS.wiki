@@ -72,3 +72,6 @@ When specialist agents execute files, write code, or run commands, failures can 
 - **Resolution Loop**: The debugging model parses the error, edits the target files to fix the issue, verifies the results, and returns control back to the Primary slot.
 
 [//]: # (wiki-page: Operations/AI-Tadpole-OS-Orchestration)
+
+
+[//]: # (Metadata: [wiki-ops])

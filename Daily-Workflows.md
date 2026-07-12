@@ -158,3 +158,6 @@ All workflows incur token costs when using LLM providers. Use these guidelines t
 
 <!-- Last verified against commit b1c347b1 on 2026-06-11 -->
 [//]: # (wiki-page: Daily-Workflows)
+
+
+[//]: # (Metadata: [wiki-ops])

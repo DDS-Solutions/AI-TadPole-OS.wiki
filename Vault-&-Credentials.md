@@ -158,3 +158,6 @@ The `TADPOLE_ALLOW_LOCAL_HTTP` [RISK: HIGH] env var can bypass this check for de
 
 <!-- Last verified against commit b1c347b1 on 2026-06-11 -->
 [//]: # (wiki-page: Vault-&-Credentials)
+
+
+[//]: # (Metadata: [wiki-security])

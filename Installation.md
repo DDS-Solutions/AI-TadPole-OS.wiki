@@ -174,3 +174,6 @@ OLLAMA_HOST=http://localhost:11434
 
 <!-- Last verified against commit b1c347b1 on 2026-06-11 -->
 [//]: # (wiki-page: Installation)
+
+
+[//]: # (Metadata: [wiki-admin])

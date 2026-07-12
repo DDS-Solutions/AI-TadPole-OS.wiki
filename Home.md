@@ -71,3 +71,6 @@ Ensure the integrity of your local node, audit all tool executions, manage crede
 
 <!-- Last verified against commit b1c347b1 on 2026-06-11 -->
 [//]: # (wiki-page: Home)
+
+
+[//]: # (Metadata: [wiki])

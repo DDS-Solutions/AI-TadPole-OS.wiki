@@ -165,3 +165,6 @@ Tadpole OS implements dialogue context compaction in the `ContextManager` to kee
 
 <!-- Last verified against commit b1c347b1 on 2026-06-11 -->
 [//]: # (wiki-page: RAG-&-Memory)
+
+
+[//]: # (Metadata: [wiki-admin])

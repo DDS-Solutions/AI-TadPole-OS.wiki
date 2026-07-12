@@ -154,3 +154,6 @@ For backward compatibility, the engine supports a legacy JSON backup mode:
 
 <!-- Last verified against commit b1c347b1 on 2026-06-11 -->
 [//]: # (wiki-page: Updates-&-Backups)
+
+
+[//]: # (Metadata: [wiki-admin])

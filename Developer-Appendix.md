@@ -233,3 +233,6 @@ See [`CLI_TOOLS.md`](../CLI_TOOLS.md#graph-intelligence-cli-graph_query) for the
 
 <!-- Last verified against commit d549a5a8 on 2026-07-11 -->
 [//]: # (wiki-page: Developer-Appendix)
+
+
+[//]: # (Metadata: [wiki])

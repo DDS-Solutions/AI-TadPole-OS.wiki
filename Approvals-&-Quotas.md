@@ -158,3 +158,6 @@ The **Safe Execution** toggle in [[Chat-&-Voice|SovereignChat]] provides an addi
 
 <!-- Last verified against commit b1c347b1 on 2026-06-11 -->
 [//]: # (wiki-page: Approvals-&-Quotas)
+
+
+[//]: # (Metadata: [wiki-security])

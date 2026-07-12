@@ -101,3 +101,6 @@ All financial transactions are persisted to the local database in the `transacti
 - **Circuit Breakers**: If a sub-agent executes too many failing paid tasks, the router flags it as degraded, preventing further financial drain.
 
 [//]: # (wiki-page: Administration/A2A-Economics)
+
+
+[//]: # (Metadata: [wiki-admin])

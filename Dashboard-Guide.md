@@ -136,3 +136,6 @@ Exposes structural codebase references and semantic knowledge networks. Accessib
 
 <!-- Last verified against commit b1c347b1 on 2026-06-11 -->
 [//]: # (wiki-page: Dashboard-Guide)
+
+
+[//]: # (Metadata: [wiki-ops])
