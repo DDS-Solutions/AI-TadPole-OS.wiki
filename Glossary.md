@@ -2,8 +2,8 @@
 title: "Glossary"
 tier: "reference"
 status: "verified"
-version: "1.2.0"
-last-verified: "2026-06-17"
+version: "1.3.0"
+last-verified: "2026-07-15"
 commit: "b1c347b1"
 network-badge: "none"
 risk-tags: []
@@ -55,6 +55,8 @@ Parameters:
 - security (`Arc<SecurityHub>`): Definition: Handles audit trails, budget enforcement, and shell safety scanning.
 - resources (`Arc<ResourceHub>`): Definition: Manages shared system resources including database pools and HTTP clients.
 - base_dir (PathBuf): Definition: The root directory for persistent data and workspace sandboxes.
+- mirror_mode (`bool`): Definition: When true, the engine operates in mirror/read-only mode, preventing state mutations.
+- drift_alerts (`Arc<DashMap<String, String>>`): Definition: Live registry of active architectural drift alerts keyed by subsystem name.
 Return Value: N/A
 Side Effects: N/A
 Failure Conditions: N/A
@@ -71,7 +73,7 @@ Parameters:
 - pulse_tx (`broadcast::Sender<Arc<crate::telemetry::pulse_types::SwarmPulse>>`): Definition: High-speed binary pulse broadcasting for swarm visualization.
 - oversight_queue (`DashMap<String, OversightEntry>`): Definition: Pending Oversight entries awaiting human decision.
 - oversight_resolvers (`DashMap<String, oneshot::Sender<crate::agent::types::OversightResolution>>`): Definition: Resolvers for pending oversight promises.
-- active_runners (`DashMap<String, tokio::task::AbortHandle>`): Definition: Active AbortHandles for running agents, allowing for definitive task cancellation.
+- active_runners (`DashMap<String, RunnerHandle>`): Definition: Active `RunnerHandle` structs for running agents, providing abort control and real-time status inspection.
 - runner_semaphore (`tokio::sync::Semaphore`): Definition: Semaphore to limit concurrent executing agents (runner pool throttle).
 - event_sequence (`std::sync::atomic::AtomicU64`): Definition: Monotonic sequence counter for outbound engine events.
 Return Value: N/A
@@ -119,6 +121,7 @@ Parameters:
 - mcp_host (`Arc<McpHost>`): Definition: Host for Model Context Protocol (MCP) tool aggregation.
 - hooks (`Arc<HooksManager>`): Definition: Manager for Lifecycle Hooks (Pre/Post tool execution).
 - tool_registry (`Arc<crate::agent::runner::tools::registry::ToolRegistry>`): Definition: Unified registry for all builtin and categorical tools.
+- mission_backlogs (`DashMap<String, Arc<Mutex<MissionBacklog>>>`): Definition: Per-mission backlog queues for pending subtasks generated during conductor execution.
 Return Value: N/A
 Side Effects: N/A
 Failure Conditions: N/A
@@ -164,7 +167,9 @@ Parameters:
 - secret_redactor (`Arc<SecretRedactor>`): Definition: Runtime secret redactor for logs and telemetry.
 - system_monitor (`Arc<SecurityMonitor>`): Definition: System resource and environment monitor.
 - permission_policy (`Arc<PermissionPolicy>`): Definition: Dynamic tool permission and governance policy engine.
-- deploy_token (String): Definition: Authentication token for administrative/deploy requests.
+- deploy_token (`String`): Definition: Authentication token for administrative/deploy requests.
+- admin_token (`String`): Definition: Secondary administrative access token for privileged system operations.
+- oversight_public_key (`Option<String>`): Definition: Optional RSA/EC public key used to verify cryptographically signed oversight decisions.
 Return Value: N/A
 Side Effects: N/A
 Failure Conditions: N/A
@@ -257,6 +262,9 @@ Parameters:
 - resource_weights (`HashMap<String, f32>`): Definition: Resource priority distribution parameters.
 - graph_context (`Option<String>`): Definition: Codebase symbol relationships injected for target files.
 - verification_passed (bool): Definition: Flag tracking testing verification results.
+- visible_transcript (`Vec<serde_json::Value>`): Definition: The agent's current turn history as raw JSON, visible for context-compression decisions.
+- conductor_plan (`Option<Arc<ConductorPlan>>`): Definition: The active Conductor DAG plan for the current mission, if one has been generated.
+- sub_budget_usd (`Option<f64>`): Definition: Optional per-sub-agent budget cap, overriding the global `budget_usd` for spawned child agents.
 Return Value: N/A
 Side Effects: N/A
 Failure Conditions: N/A
@@ -414,6 +422,7 @@ Variants:
 - `Serde(serde_json::Error)`: Serialization/deserialization failure.
 - `WalkDir(walkdir::Error)`: Filesystem directory traversal failure.
 - `Graph(GraphError)`: Error occurring within the code structure or symbol knowledge graphs.
+- `SecurityBoundaryViolation(String)`: A Zero-Trust boundary was crossed; the request was denied by the security policy engine.
 Return Value: N/A
 Side Effects: N/A
 Failure Conditions: N/A
@@ -525,6 +534,12 @@ Failure Conditions: N/A
 > [!NOTE]
 > **Renamed Term**: This term has been renamed to **Department Lead**. See [Department Lead](#department-lead) for the canonical definition.
 
+### A2A Ledger
+[Tier 2: Admin]
+Type: Terminology
+Purpose: The persistent, SQLite-backed ledger storing cryptographically audited financial transaction logs between swarm agents executing paid services.
+Implementation Hook: `a2a_ledger.rs` / `server-rs/src/agent/runner/a2a_ledger.rs`
+
 ### AXUM
 [Tier 2: Admin]
 Type: Technical Framework
@@ -536,6 +551,12 @@ Implementation Hook: `server-rs/src/router.rs`
 Type: Terminology
 Purpose: Client-side resilience mechanism that monitors communication failures inside service namespaces (e.g. `infra`, `engine`) and short-circuits further requests to prevent dashboard locks.
 Implementation Hook: `VITE_SYSTEM_BREAKER_FAILURE_THRESHOLD` / `VITE_SYSTEM_BREAKER_COOLDOWN_MS`
+
+### Conductor DAG
+[Tier 2: Admin]
+Type: Terminology
+Purpose: The Directed Acyclic Graph plan generated by the Conductor engine representing decomposed subtask dependencies for a complex swarm objective.
+Implementation Hook: `conductor.rs` / `server-rs/src/agent/runner/conductor.rs`
 
 ### Context Compaction
 [Tier 2: Admin]
@@ -648,6 +669,18 @@ Type: Terminology
 Purpose: A real-time binary telemetry event stream showing system communications, agent thinking state, and tool calls.
 Implementation Hook: `CommunicationHub::pulse_tx` / `SwarmPulse`
 
+### Topological Swarm Scheduler
+[Tier 2: Admin]
+Type: Terminology
+Purpose: The scheduling mechanism that executes Conductor steps according to topological dependency ordering, resolving cycles and deadlocks.
+Implementation Hook: `topological_sort_conductor_steps` / `server-rs/src/agent/runner/conductor.rs`
+
+### Two-Phase Commit (2PC) Swarm Transaction
+[Tier 3: Security]
+Type: Terminology
+Purpose: The transaction protocol ensuring atomic commitment of financial balances across sub-missions, featuring a prepare phase and a rollback guarantee upon failure.
+Implementation Hook: `prepare_transaction` / `commit_transaction` / `rollback_transaction`
+
 ---
 
 ## 🏗️ Compliance & Quality Standards
@@ -669,6 +702,41 @@ Implementation Hook: `execution/verify_all.py`
 Type: Compliance Artifact
 Purpose: Formally compiled validation documentation package (including FMEA risk assessment, OQ/PQ test scripts) for regulatory sign-off.
 Implementation Hook: `docs/TEST_MISSIONS.md`
+
+---
+
+## 🏗️ Developer Tooling
+
+### Active Documentation Guard (ADG)
+[Tier 1: Developer Tooling]
+Type: System / CLI Feature
+Purpose: Enforces symbol-to-docstring parity between live code and Rustdoc/JSDoc comments. Extracts backtick-quoted symbol references from doc comments and verifies they resolve against the `CodeSymbolGraph`. Mismatches are surfaced with Jaro-Winkler fuzzy suggestions and can be auto-corrected in-place.
+Implementation Hook: `server-rs/src/bin/graph_query/doc_guard.rs`
+CLI: `graph_query validate [--strict] [--diff] [--fix]`
+
+### docstring_range
+[Tier 1: Developer Tooling]
+Type: Field (`Option<SymbolRange>`)
+Purpose: Optional field on the `Symbol` struct capturing the exact byte start/end and line start/end coordinates of associated JSDoc or Rustdoc comments. Propagated to `SymbolNode` in the graph. Enables back-to-front in-place byte-coordinate auto-fixes without invalidating prior offsets.
+Implementation Hook: `server-rs/src/utils/parser.rs`
+
+### SymbolNode
+[Tier 1: Developer Tooling]
+Type: struct
+Purpose: Graph vertex in the `CodeSymbolGraph` representing a single symbol (function, struct, trait, interface, etc.) with its name, kind, file path, line range, documentation range, and incoming/outgoing reference edges.
+Implementation Hook: `server-rs/src/intelligence/graph.rs`
+
+### tauri_ipc: (Symbol Prefix)
+[Tier 1: Developer Tooling]
+Type: Synthetic symbol prefix
+Purpose: Symbols emitted by the parser for `#[tauri::command]` annotated Rust functions and matching `invoke()` call-sites in TSX files. Allows the `CodeSymbolGraph` to detect frontend/backend boundary drift by comparing paired `tauri_ipc:<command_name>` nodes across both language ASTs.
+Implementation Hook: `server-rs/src/utils/parser.rs`
+
+### Jaro-Winkler Similarity
+[Tier 1: Developer Tooling]
+Type: Algorithm
+Purpose: String similarity metric used by the Active Documentation Guard to suggest the closest live symbol name when a docstring reference cannot be resolved. Implemented via the `strsim` crate (`strsim::jaro_winkler`). Suggestions are shown at similarity ≥ 0.85 and applied automatically when `--fix` is passed.
+Implementation Hook: `server-rs/src/bin/graph_query/doc_guard.rs`
 
 ---
 
