@@ -69,8 +69,9 @@ sequenceDiagram
 
 ## 3. Mailbox Protocol and Message Routing
 
-Agent-to-agent communication is structured around **Mailboxes** and routed via the **A2A Router**:
 - **Mailboxes (`a2a_mailbox.rs`)**: Every active agent has a secure message mailbox to queue incoming task requests, coordination status updates, and payment validation challenges. In alignment with standard A2A specifications, envelopes sent via mailboxes preserve the model's active reasoning traces and list of file artifacts.
+  - **Remote Routing**: If `target_agent_id` starts with a remote HTTP/HTTPS address (e.g. `http://`), the client proxy serializes the envelope, signs it, and posts the payload directly to the remote endpoint's `/v1/engine/a2a/mailbox/send` gateway.
+  - **Signature Verification**: Incoming network envelopes are cryptographically validated by checking the payload against the `X-A2A-Signature` header (HMAC-SHA256) using verification keys managed on the active `KEYRING`.
 - **Routing & Budget Guards (`a2a_router.rs`)**: Handles transaction routing and evaluates daily spend limit caps across Economic Zones (Dev, Staging, Prod). The global `PaymentRouter` checks the limit by summing up both confirmed expenditures and pending locked amounts from `transaction_locks` before initiating the 2PC prepare sequence.
 
 ---
