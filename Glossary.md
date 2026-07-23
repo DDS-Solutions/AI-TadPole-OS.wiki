@@ -94,7 +94,8 @@ Parameters:
 - active_agents (AtomicU32): Definition: Number of agents currently executing tasks.
 - recruit_count (AtomicU32): Definition: Total number of recruitment operations performed.
 - tpm_accumulator (AtomicUsize): Definition: Global TPM (Tokens Per Minute) accumulator for telemetry.
-- privacy_mode (AtomicBool): Definition: Privacy Shield: When true, all external cloud provider traffic is blocked.
+- privacy_mode (AtomicBool): Definition: Global Privacy Shield: When true, all external cloud provider traffic is blocked across all clusters.
+- cluster_privacy_policies (DashMap<String, bool>): Definition: Per-Cluster Privacy Policies: Maps cluster_id to a boolean flag enforcing 100% local air-gapped execution for specific mission clusters when global privacy mode is hybrid.
 - failover_amber_threshold (AtomicU32): Definition: Failover Amber threshold (failures before status becomes Amber, Default: 3).
 - failover_red_threshold (AtomicU32): Definition: Failover Red threshold (failures before status becomes Red, Default: 5).
 - failover_max_attempts (AtomicU32): Definition: Failover Max attempts (max retries to alternate models, Default: 3).
