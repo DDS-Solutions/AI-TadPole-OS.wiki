@@ -99,7 +99,7 @@ This page is the comprehensive reference for all environment variables, feature 
 |----------|------|------|---------|-------------|
 | `DATABASE_URL` | [RISK: HIGH] | string | `sqlite://data/tadpole.db` | Database connection file path. |
 | `DATA_DIR` | [RISK: MEDIUM] | string | `./data` | Root data storage path. |
-| `WORKSPACE_ROOT` | [RISK: MEDIUM] | string | (Dynamic) | Base sandboxing root path. Resolves to current directory or parent if in `server-rs` (code: [state/mod.rs:L412-421](../../../server-rs/src/state/mod.rs#L412-L421)). |
+| `WORKSPACE_ROOT` | [RISK: MEDIUM] | string | (Dynamic) | Base sandboxing root path. Resolves to current directory or parent if in `server-rs` (code: [state/mod.rs:L412-421](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/server-rs/src/state/mod.rs#L412-L421)). |
 | `RESOURCE_ROOT` | [RISK: LOW] | string | `./resources` | Storage path for system instructions and graphics. |
 | `STATIC_DIR` | [RISK: MEDIUM] | string | `./static` | Directory path for static frontend assets. |
 
@@ -111,7 +111,7 @@ This page is the comprehensive reference for all environment variables, feature 
 
 | Variable | Risk | Type | Default | Description |
 |----------|------|------|---------|-------------|
-| `MAX_AGENTS` | [RISK: MEDIUM] | number | `50` | Registry limit for maximum concurrent agent identities. Code default is `50` (defined in [state/mod.rs:L547-551](../../../server-rs/src/state/mod.rs#L547-L551)). `.env.example` ships `100`. |
+| `MAX_AGENTS` | [RISK: MEDIUM] | number | `50` | Registry limit for maximum concurrent agent identities. Code default is `50` (defined in [state/mod.rs:L547-551](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/server-rs/src/state/mod.rs#L547-L551)). `.env.example` ships `100`. |
 | `MAX_CLUSTERS` | [RISK: MEDIUM] | number | `10` | Caps active project directories. |
 | `MAX_SWARM_DEPTH` | [RISK: MEDIUM] | number | `5` | Hard limits recursive agent-spawning depth. Recommended: 3 for standard office hardware. |
 | `MAX_TASK_LENGTH` | [RISK: MEDIUM] | number | `32768` | Caps token consumption boundaries per prompt. |
@@ -193,7 +193,7 @@ This utility relies on command-line arguments and does not read any `PARITY_GUAR
 
 ---
 
-**Complete Lexicon**: For the authoritative technical breakdown, see the main repository [`GLOSSARY.md`](../GLOSSARY.md). Every `[[Glossary#term|term]]` link on this page resolves to an entry there.
+**Complete Lexicon**: For the authoritative technical breakdown, see the main repository [`GLOSSARY.md`](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/docs/GLOSSARY.md). Every `[[Glossary#term|term]]` link on this page resolves to an entry there.
 
 <!-- Last verified against commit b1c347b1 on 2026-06-11 -->
 [//]: # (wiki-page: Configuration)
