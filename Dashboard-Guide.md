@@ -129,6 +129,7 @@ Exposes structural codebase references and semantic knowledge networks. Accessib
   - **Concept Type** (`general`, `sop`, `playbook`, `metric`, `symbol`): Open Knowledge Format (OKF v0.2) taxonomy classification.
   - **Confidence Score** (`0%`–`100%`): Multi-Factor Scoring (MFS) confidence decay metric.
   - **Governance State** (`Confirmed` vs `Pending Review`): Sapphire Shield Zero-Trust operator sign-off status.
+- **Anomalies Panel (`AnomalyPanel`)**: HUD widget surfacing static analysis findings (unused symbols, dead code, dangling imports). Features a one-click **"Copy Prompt"** button to export refactoring instructions directly to AI swarms and interactive node jump targeting.
 
 ---
 
