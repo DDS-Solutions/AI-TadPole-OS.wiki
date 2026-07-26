@@ -124,6 +124,11 @@ Exposes structural codebase references and semantic knowledge networks. Accessib
   - **🔴 Broken Link**: Red border indicating target reference config mismatch.
 - **BFS Pathfinder**: Computes and traces shortest call or dependency paths between symbols.
 - **Navigation Stack**: Browser-style Back/Forward stack controls to walk through nodes.
+- **Cognition Sidebar Inspector (`CognitionSidebar`)**: Clicking any graph node opens the Cognition Inspector panel detailing:
+  - **Topic Space** (`<salted_hash>/<path>`): Salted workspace hash + relative file path enforcing SEC-05 path obfuscation security policy.
+  - **Concept Type** (`general`, `sop`, `playbook`, `metric`, `symbol`): Open Knowledge Format (OKF v0.2) taxonomy classification.
+  - **Confidence Score** (`0%`–`100%`): Multi-Factor Scoring (MFS) confidence decay metric.
+  - **Governance State** (`Confirmed` vs `Pending Review`): Sapphire Shield Zero-Trust operator sign-off status.
 
 ---
 
