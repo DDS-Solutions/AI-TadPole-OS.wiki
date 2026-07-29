@@ -2,9 +2,9 @@
 title: "Sovereign Intelligence Portal"
 tier: "1"
 status: "verified"
-version: "1.2.0"
-last-verified: "2026-06-17"
-commit: "b1c347b1"
+version: "1.1.317"
+last-verified: "2026-07-29"
+commit: "f123d424"
 network-badge: "none"
 risk-tags: []
 ---
@@ -13,9 +13,9 @@ risk-tags: []
 
 > [!IMPORTANT]
 > **100% Local-First / Zero Data Leaks.**
-> Tadpole OS is built on a local-first guarantee. All system indexes, agent reasoning states, credential vaults, and communication histories are processed and stored entirely on your local machine. No data is transmitted externally unless you explicitly configure and enable a cloud LLM provider.
+> AI-Tadpole-OS is built on a local-first guarantee. All system indexes, agent reasoning states, credential vaults, and communication histories are processed and stored entirely on your local machine. No data is transmitted externally unless you explicitly configure and enable a cloud LLM provider.
 
-Tadpole-OS is a secure, local-first LLM swarm engine tailored for Small & Medium Businesses (SMBs). This wiki serves as the authoritative, version-controlled guide for operating, configuring, and securing your local swarm node.
+AI-Tadpole-OS is a secure, local-first LLM swarm engine tailored for Small & Medium Businesses (SMBs). This wiki serves as the authoritative, version-controlled guide for operating, configuring, and securing your local swarm node.
 
 ---
 
