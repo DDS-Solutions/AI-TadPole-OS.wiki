@@ -180,6 +180,40 @@ The central nervous system for monitoring running processes and hardware loads:
 
 ---
 
+## 7. Mode-Switched Utility Clusters & Team Presets
+
+To reduce database index sizes, configuration loading times, and state synchronization latency across large swarms, operators can group multi-role agents into **Mode-Switched Utility Clusters**:
+
+**Interactive Elements:**
+
+- **[Toggle] Cluster Active State (`is_active`)**
+  - *Default state*: Toggleable per cluster.
+  - *Visible location*: Power/Zap icon button on each sidebar cluster card.
+  - *Observable side effect*: Toggles individual cluster execution state on or off independently, enabling multiple concurrent active clusters across the swarm.
+
+- **[Button] Clusters Studio (`[CLUSTERS]`)**
+  - *Default state*: Enabled.
+  - *Visible location*: Top header of the Projects/Missions sidebar (next to `+ NEW MISSION`).
+  - *Observable side effect*: Opens the **Utility Cluster Configuration Studio** modal (`Cluster_Manager_Modal.tsx`) to create, edit, or delete reusable team cluster presets.
+  - *Keyboard shortcut*: None.
+
+- **[Button] Add Team Cluster Preset (`+ ADD TEAM CLUSTER PRESET`)**
+  - *Default state*: Closed accordion.
+  - *Visible location*: Inside the `NEW MISSION` creation drawer.
+  - *Observable side effect*: Expands the pre-configured team preset gallery to populate cluster parameters in a single click.
+
+- **[Checkbox List] Multi-Role Collaborator Selection**
+  - *Default state*: Pre-filled with team preset agents upon selection.
+  - *Visible location*: Team segment of the `NEW MISSION` creation drawer.
+  - *Observable side effect*: Allows operators to interactively check or uncheck individual agents before finalizing workspace creation.
+
+- **[Badge] Team Badge Tag (`🏷️ [TEAM: BADGE]`)**
+  - *Default state*: Rendered on team-backed project workspace cards.
+  - *Visible location*: Directly below the title and budget readout on sidebar cluster cards.
+  - *Observable side effect*: Highlights preconfigured team deployment status.
+
+---
+
 **Complete Lexicon**: For the authoritative technical breakdown, see the main repository [`GLOSSARY.md`](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/docs/GLOSSARY.md). Every `[[Glossary#term|term]]` link on this page resolves to an entry there.
 
 <!-- Last verified against commit b1c347b1 on 2026-06-11 -->

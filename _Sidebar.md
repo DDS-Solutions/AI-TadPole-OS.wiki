@@ -28,4 +28,4 @@
 
 ---
 
-*Version: 1.1.351 | [Main Repo](https://github.com/DDS-Solutions/Tadpole-OS) | [Operations Manual](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/docs/OPERATIONS_MANUAL.md)*
+*Version: 1.1.352 | [Main Repo](https://github.com/DDS-Solutions/Tadpole-OS) | [Operations Manual](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/docs/OPERATIONS_MANUAL.md)*

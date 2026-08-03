@@ -601,6 +601,12 @@ Type: Terminology
 Purpose: The cryptographic password entered by the operator to derive key material via PBKDF2 for decrypting stored provider API keys in memory.
 Implementation Hook: `crypto.worker.ts` / `use_vault_store`
 
+### Mode-Switched Utility Cluster
+[Tier 2: Admin]
+Type: Terminology
+Purpose: A consolidated multi-role agent team architecture with strict operational boundaries and sub-routine mode switching, designed to minimize database index bloat and state synchronization latency across large swarms.
+Implementation Hook: `Team_Cluster_Preset` / `Cluster_Manager_Modal.tsx` / `use_workspace_store`
+
 ### Mission Cluster
 [Tier 1: Operator]
 > [!NOTE]
@@ -669,6 +675,12 @@ Implementation Hook: `MAX_SWARM_DEPTH` / `GovernanceHub::max_swarm_depth`
 Type: Terminology
 Purpose: A real-time binary telemetry event stream showing system communications, agent thinking state, and tool calls.
 Implementation Hook: `CommunicationHub::pulse_tx` / `SwarmPulse`
+
+### Team Cluster Preset
+[Tier 1: Operator]
+Type: Terminology
+Purpose: A reusable project workspace configuration specifying a preset cluster name, badge tag, default USD budget, department, and assigned multi-role agent collaborators.
+Implementation Hook: `Team_Cluster_Preset` / `add_team_preset` / `use_workspace_store`
 
 ### Topological Swarm Scheduler
 [Tier 2: Admin]
