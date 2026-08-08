@@ -2,8 +2,8 @@
 title: "Approvals & Quotas"
 tier: "3"
 status: "verified"
-version: "1.2.0"
-last-verified: "2026-06-17"
+version: "1.3.0"
+last-verified: "2026-08-08"
 commit: "b1c347b1"
 network-badge: "none"
 risk-tags:
@@ -87,6 +87,19 @@ The Oversight Queue displays actions that require explicit confirmation before e
   - *Observable side effect*: Filters historical decision ledger items to display only those involving the specified Agent ID.
   - *Keyboard shortcut*: None.
   - *Missing in build*: Always present.
+
+### 1.4 Granular Capability Governance (SEC-05 & SEC-06)
+
+Tadpole OS enforces strict non-overridable security floors and cryptographic capability verification:
+
+- **Mandatory Security Floors (SEC-06):** High-risk capability classes enforce a minimum non-overridable security floor:
+  - `Execute` (Shell / Binaries) $\rightarrow$ Minimum `Prompt`
+  - `Install` (Skills / Workflows) $\rightarrow$ Minimum `Prompt`
+  - `Modify` (System / Directives) $\rightarrow$ Minimum `Prompt`
+  - `Delete` (Files / State) $\rightarrow$ Minimum `Prompt`
+  - `Approve` (Vault / Credentials) $\rightarrow$ Minimum `Deny`
+  Unsigned policy writes attempting to weaken controls below these floors are automatically rejected at write time.
+- **Cryptographically Signed Capability Overrides (SEC-05):** `PermissionMode::Allow` for high-risk capabilities can only be granted by an Ed25519-signed manifest payload (`SignedCapabilityManifest`) verified against content hashes and approval attribution.
 
 ---
 
