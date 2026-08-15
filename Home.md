@@ -2,7 +2,7 @@
 title: "Sovereign Intelligence Portal"
 tier: "1"
 status: "verified"
-version: "1.1.416"
+version: "1.1.417"
 last-verified: "2026-07-29"
 commit: "f123d424"
 network-badge: "none"
