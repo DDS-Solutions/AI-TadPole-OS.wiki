@@ -40,14 +40,24 @@ System sync workers automatically index changes in your mapped directories:
 
 ---
 
-## 2. Vector Memory (LanceDB)
+## 2. Vector Memory & Feature Flag Strategy (LanceDB)
 
 > [!IMPORTANT]
-> Vector memory requires the `vector-memory` [RISK: MEDIUM] build feature flag to be enabled at compile time. Without it, the engine falls back to keyword-based retrieval only.
+> Vector memory requires the `vector-memory` [RISK: MEDIUM] build feature flag to be enabled at compile time. Without it, the engine operates on **Graph Intelligence + BM25 Lexical Retrieval**.
 
-When enabled, vectors are stored locally in `data/memory.lance/`.
+### 2.1 Why `vector-memory` is an Optional Feature Flag (Why vs. Why Not)
 
-### 2.1 Storage Architecture
+| Configuration | Technology Stack | Best For | Why Choose This? |
+|:---|:---|:---|:---|
+| **Default Build** (`default = []`) | **Graph Intelligence + BM25 + SQLite** | Standard CLI, Edge Workstations, Air-gapped Bunkers | **Zero compilation friction**: Compiles pure Rust without C++/Protoc/libclang prerequisites. Instant execution, zero embedding token costs, 100% deterministic AST code search and SOP compliance. |
+| **Enhanced Cognitive Build** (`--features vector-memory`) | **LanceDB (Arrow) + Graph + BM25** | Deep Multi-Agent Swarms, Semantic Catalogs | **Fuzzy episodic recall**: Enables natural language similarity across unbounded mission monologues, past debugging logs, and semantic mapping across the 223-agent catalog even with zero keyword overlap. |
+
+### 2.2 Graph Intelligence vs. Vector Memory (GraphRAG Synergy)
+- **Graphs** solve *structural determinism* (AST call hierarchies, blast radius, RBAC boundaries).
+- **Vectors (LanceDB)** solve *latent semantic proximity* (unstructured conversation summaries, conceptual analogy).
+- Together, they form a **Graph-Augmented Vector Search (GraphRAG)** pipeline.
+
+### 2.3 Storage Architecture
 
 | Component | Path | Description |
 |-----------|------|-------------|
@@ -55,7 +65,7 @@ When enabled, vectors are stored locally in `data/memory.lance/`.
 | **Swarm Vault** | `ResourceHub::swarm_vault` | Global swarm-wide knowledge vault for cross-mission intelligence |
 | **Knowledge Store** | `ResourceHub::knowledge_store` | Persistent cross-cluster Institutional Knowledge Store (IKS), supporting OKF-compliant frontmatter schemas (stored in SQLite columns `concept_type`, `title`, `description`, `resource_uri`, `tags`). |
 
-### 2.2 Compilation
+### 2.4 Compilation
 
 **[Command] Build with Vector Memory**
 ```powershell
