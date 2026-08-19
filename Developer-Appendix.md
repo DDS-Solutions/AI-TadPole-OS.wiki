@@ -126,15 +126,15 @@ Pre/post tool execution hooks are managed by `RegistryHub::hooks` (`HooksManager
 
 ### 4.4 Provider SDK
 
-Developers can implement the `LlmProvider` trait defined in [`provider_trait.rs`](file:///d:/TadpoleOS-Dev/server-rs/src/agent/provider_trait.rs) to integrate new LLM backends (e.g. Anthropic, Gemini, OpenAI). The new provider must be registered in [`provider.rs`](file:///d:/TadpoleOS-Dev/server-rs/src/agent/runner/provider.rs).
+Developers can implement the `LlmProvider` trait defined in [`provider_trait.rs`](../../server-rs/src/agent/provider_trait.rs) to integrate new LLM backends (e.g. Anthropic, Gemini, OpenAI). The new provider must be registered in [`provider/mod.rs`](../../server-rs/src/agent/runner/provider/mod.rs).
 
 ### 4.5 Custom Tool Adapters
 
-Custom tools run through the central dispatch system in [`dispatcher.rs`](file:///d:/TadpoleOS-Dev/server-rs/src/agent/runner/tools/dispatcher.rs). New static or dynamic tools can be mapped here.
+Custom tools run through the central dispatch system in [`dispatcher.rs`](../../server-rs/src/agent/runner/tools/dispatcher.rs). New static or dynamic tools can be mapped here.
 
 ### 4.6 Workflow Engine Extensions
 
-The long-running workflow scheduling engine, Continuity, executes asynchronous tasks. Extensions to scheduling logic can be made in the Continuity scheduler [`scheduler.rs`](file:///d:/TadpoleOS-Dev/server-rs/src/agent/continuity/scheduler.rs) and the executor [`executor.rs`](file:///d:/TadpoleOS-Dev/server-rs/src/agent/continuity/executor.rs).
+The long-running workflow scheduling engine, Continuity, executes asynchronous tasks. Extensions to scheduling logic can be made in the Continuity scheduler [`scheduler.rs`](../../server-rs/src/agent/continuity/scheduler.rs) and the executor [`executor.rs`](../../server-rs/src/agent/continuity/executor.rs).
 
 ### 4.7 Authentication Plugins `[UI-MISSING]`
 
@@ -142,7 +142,7 @@ Future extensions for multi-tenant and OAuth-based authentication will hook into
 
 ### 4.8 Vault & Crypto Extensions
 
-Client-side cryptography (key derivation and encryption) is offloaded to a Web Worker in [`crypto.worker.ts`](file:///d:/TadpoleOS-Dev/src/workers/crypto.worker.ts). Custom encryption formats or key-stretching parameters can be configured there.
+Client-side cryptography (key derivation and encryption) is offloaded to a Web Worker in [`crypto.worker.ts`](../../src/workers/crypto.worker.ts). Custom encryption formats or key-stretching parameters can be configured there.
 
 ### 4.9 Agent-to-Agent (A2A) Payments & Mailboxes
 
