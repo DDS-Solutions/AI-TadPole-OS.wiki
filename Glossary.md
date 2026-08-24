@@ -10,17 +10,11 @@ risk-tags: []
 ---
 
 > [!IMPORTANT]
-> **AI Assist Note (Knowledge Heritage)**:
-> This document is part of the "Sovereign Reality" documentation.
-> - **@docs ARCHITECTURE:Documentation**
+> **AI Context & Knowledge Heritage**
+> - **Subsystem**: Architecture & Documentation / wiki / Glossary
+> - **Architecture**: `@docs ARCHITECTURE:Documentation`
 > - **Failure Path**: Information drift, legacy terminology, or documentation mismatch.
-> - **Telemetry Link**: Search `[GLOSSARY]` in audit logs.
->
-> ### AI Assist Note
-> 📖 Tadpole OS: Technical Specifications & Glossary
->
-> ### 🔍 Debugging & Observability
-> Traceability via `execution/parity_guard.py`.
+> - **Observability**: Traceability via `execution/parity_guard.py` (`[GLOSSARY]`)
 
 # 📖 Tadpole OS: Technical Specifications & Glossary
 **Intelligence Level**: High (ECC Optimized)
@@ -752,5 +746,3 @@ Purpose: String similarity metric used by the Active Documentation Guard to sugg
 Implementation Hook: `server-rs/src/bin/graph_query/doc_guard.rs`
 
 ---
-
-[//]: # (Metadata: [GLOSSARY])
