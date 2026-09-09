@@ -34,6 +34,7 @@ This page is the comprehensive reference for all environment variables, feature 
 | Variable | Risk | Type | Default | Description |
 |----------|------|------|---------|-------------|
 | `NEURAL_TOKEN` | [RISK: HIGH] | string | `""` | Secret API token required to authenticate all client-dashboard requests. |
+| `GEV_MCP_AUTHORIZATION` | [RISK: HIGH] | string | `""` | Complete `Bearer <test-token>` header value injected into the local GEV Port 3000 MCP client; never store a literal value in `.agent/mcp_config.json`. |
 | `NEURAL_ENGINE_ACCESS_TOKEN` | [RISK: HIGH] | string | `""` | Core sidecar access token. |
 | `AUDIT_PRIVATE_KEY` | [RISK: HIGH] | string | `""` | Private key seed for cryptographically signing transaction logs. |
 | `WORKFLOW_ENCRYPTION_KEY` | [RISK: HIGH] | string | `""` | Encryption key for securing workflow states. |
@@ -164,7 +165,7 @@ This page is the comprehensive reference for all environment variables, feature 
 | `SKIP_DB_SEED` | [RISK: MEDIUM] | boolean | `false` | Skip database default seeding. |
 | `CLUSTER_ID` | [RISK: LOW] | string | `local-1` | Unique identifier tag for the local node. |
 | `KUBERNETES_SERVICE_HOST` | [RISK: LOW] | string | `""` | Auto-loaded host address in cluster environments. |
-| `TOKIO_THREAD_STACK_SIZE` | [RISK: LOW] | number | `2097152` | Tokio worker thread stack size in bytes (default 2 MB). |
+| `TOKIO_THREAD_STACK_SIZE` | [RISK: LOW] | number | `16777216` | Tokio worker thread stack size in bytes (defaults to 16 MB in debug mode, 4 MB in release mode to prevent `STATUS_STACK_OVERFLOW` on Windows). |
 
 ---
 
@@ -193,7 +194,7 @@ This utility relies on command-line arguments and does not read any `PARITY_GUAR
 
 ---
 
-**Complete Lexicon**: For the authoritative technical breakdown, see the main repository [`GLOSSARY.md`](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/docs/GLOSSARY.md). Every `[[Glossary#term|term]]` link on this page resolves to an entry there.
+**Complete Lexicon**: For the authoritative technical breakdown, see the main repository [`GLOSSARY.md`](https://github.com/DDS-Solutions/AI-Tadpole-OS/blob/main/docs/GLOSSARY.md). Every `[[Glossary#term|term]]` link on this page resolves to an entry there.
 
 <!-- Last verified against commit b1c347b1 on 2026-06-11 -->
 [//]: # (wiki-page: Configuration)
