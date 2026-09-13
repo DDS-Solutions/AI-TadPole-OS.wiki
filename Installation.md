@@ -32,7 +32,7 @@ This page covers the installation and compilation of Tadpole OS on a local offic
 
 | Dependency | Version | Install Command |
 |------------|---------|----------------|
-| **Node.js** | v18+ | [nodejs.org](https://nodejs.org/) |
+| **Node.js** | 22.22.2+ (22.x), 24.15.0+ (24.x), or 26+ | [nodejs.org](https://nodejs.org/) |
 | **Rust** | 1.75+ | `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \| sh` |
 | **Python** | 3.10+ | [python.org](https://python.org/) |
 | **Ollama** (optional) | Latest | [ollama.com](https://ollama.com/) |

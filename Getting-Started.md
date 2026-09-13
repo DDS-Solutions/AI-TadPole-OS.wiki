@@ -25,7 +25,7 @@ Before starting, ensure you have the following installed on your office computer
 
 | Requirement | Minimum Version | Purpose |
 |-------------|----------------|---------|
-| **Node.js** | v18+ | Frontend build tooling |
+| **Node.js** | 22.22.2+ (22.x), 24.15.0+ (24.x), or 26+ | Frontend build and test tooling |
 | **Rust** | 1.75+ | Backend engine compilation |
 | **Python** | 3.10+ | Execution scripts and parity checks |
 | **Ollama** (optional) | Latest | Local LLM inference (fully offline) |
