@@ -731,7 +731,7 @@ Implementation Hook: `server-rs/src/utils/parser.rs`
 [Tier 1: Developer Tooling]
 Type: struct
 Purpose: Graph vertex in the `CodeSymbolGraph` representing a single symbol (function, struct, trait, interface, etc.) with its name, kind, file path, line range, documentation range, and incoming/outgoing reference edges.
-Implementation Hook: `server-rs/src/intelligence/graph.rs`
+Implementation Hook: `server-rs/src/intelligence/graph/models.rs`
 
 ### tauri_ipc: (Symbol Prefix)
 [Tier 1: Developer Tooling]
