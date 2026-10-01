@@ -721,6 +721,32 @@ Purpose: Enforces symbol-to-docstring parity between live code and Rustdoc/JSDoc
 Implementation Hook: `server-rs/src/bin/graph_query/doc_guard.rs`
 CLI: `graph_query validate [--strict] [--diff] [--fix]`
 
+### Active Documentation Guard (ADG v2)
+[Tier 1: Developer Tooling & Sovereign Governance]
+Type: System / CLI Architecture
+Purpose: Machine-enforced integrity engine that replaces manual, unverified comment claims (`Witness Tests:`, `Invariants:`) with deterministic machine verification. Partitions repository knowledge into a 3-Layer Claim Taxonomy (P-Class, M-Class, E-Class), computes co-located test witness maps into `adg.manifest.json`, validates CSP directives, and executes automated invariant test suites.
+Implementation Hook: `tools/adg/adg.mjs`, `adg.manifest.json`, `tests/invariants/`
+CLI: `node tools/adg/adg.mjs verify src/`, `npm run adg:verify`
+
+### P-Class Claim (Prose & Guidance)
+[Tier 1: Developer Tooling & Sovereign Governance]
+Type: Metadata Classification (ADG v2)
+Purpose: High-level architectural intent, subsystem boundaries, entrypoints, and documentation links (`@docs`) stored in top-of-file JSDoc comments. P-class claims provide human and AI context but must never assert empirical test or security facts.
+Implementation Hook: JSDoc comments in `src/**/*.{ts,tsx}`
+
+### M-Class Claim (Machine-Derived Fact)
+[Tier 1: Developer Tooling & Sovereign Governance]
+Type: Metadata Classification (ADG v2)
+Purpose: Empirical facts about the codebase derived deterministically by static analysis tools (e.g., co-located test witness maps, parsed CSP directives). Stored in `adg.manifest.json` and governed by ratchet rules to prevent regression.
+Implementation Hook: `adg.manifest.json`, `tools/adg/adg.mjs`
+
+### E-Class Claim (Executable Invariant)
+[Tier 1: Developer Tooling & Sovereign Governance]
+Type: Metadata Classification (ADG v2)
+Purpose: Critical safety, security, cryptography, and governance rules asserted by executable unit tests rather than English comments. Fails CI immediately if implementation code deviates from policy.
+Implementation Hook: `tests/invariants/*.test.ts`
+
+
 ### docstring_range
 [Tier 1: Developer Tooling]
 Type: Field (`Option<SymbolRange>`)
