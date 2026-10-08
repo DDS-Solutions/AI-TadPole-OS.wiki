@@ -3,8 +3,8 @@ title: "LLM Providers"
 tier: "2"
 status: "verified"
 version: "1.2.0"
-last-verified: "2026-10-01"
-commit: "bbcf0d4"
+last-verified: "2026-06-17"
+commit: "b1c347b1"
 network-badge: "required"
 risk-tags:
   - "RISK: HIGH"
@@ -69,10 +69,29 @@ The credential manager for local and cloud AI providers. All API keys are encryp
   - *Keyboard shortcut*: None.
   - *Missing in build*: Always present.
 
-- **[Toggle] Show Limits**
+- **[Toggle] SHOW RATE LIMITS & PRICING**
   - *Default state*: Collapsed (`false`).
   - *Visible location*: Row elements inside the Model Inventory table.
-  - *Observable side effect*: Exposes RPM and TPM threshold configurations.
+  - *Observable side effect*: Toggles between "SHOW RATE LIMITS & PRICING" and "HIDE RATE LIMITS & PRICING". Expands a high-density glassmorphism panel detailing:
+    - **RPM / TPM**: Requests and Tokens Per Minute throughput caps.
+    - **RPD / TPD**: Requests and Tokens Per Day caps.
+    - **# / Context Field**: Token context window capacity (e.g. 128,000 or 200,000 tokens).
+    - **$/M input tokens**: Custom pricing per million input/prompt tokens in USD (e.g. $3.00).
+    - **$ /M output token**: Custom pricing per million output/completion tokens in USD (e.g. $15.00).
+  - *Keyboard shortcut*: None.
+  - *Missing in build*: Always present.
+
+- **[Button] Edit Node (Pencil Icon)**
+  - *Default state*: Enabled.
+  - *Visible location*: Action buttons column of each model row.
+  - *Observable side effect*: Enters inline edit mode allowing real-time adjustment of Model Name, Modality, Provider, rate limits (RPM, TPM, RPD, TPD), `# / Context Field`, `$/M input tokens`, and `$ /M output token`.
+  - *Keyboard shortcut*: None.
+  - *Missing in build*: Always present.
+
+- **[Button] Provision Node (Add Node)**
+  - *Default state*: Enabled.
+  - *Visible location*: Top header of the Model Inventory panel.
+  - *Observable side effect*: Opens node provisioning dialog with fields for model identity, modality, provider mapping, rate limits, `# / Context Field`, `$/M input tokens`, and `$ /M output token`.
   - *Keyboard shortcut*: None.
   - *Missing in build*: Always present.
 
@@ -82,12 +101,12 @@ The credential manager for local and cloud AI providers. All API keys are encryp
 
 | Provider | Endpoint | Env Variable | Code Reference |
 |----------|----------|-------------|----------------|
-| OpenAI | `api.openai.com` | `OPENAI_API_KEY` [RISK: HIGH] | [provider.rs:L384](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/server-rs/src/agent/runner/provider.rs#L384), [model_manager.rs:L172](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/server-rs/src/routes/model_manager.rs#L172) |
-| Anthropic | `api.anthropic.com` | `ANTHROPIC_API_KEY` [RISK: HIGH] | [anthropic.rs:L116](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/server-rs/src/agent/anthropic.rs#L116), [model_manager.rs:L126](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/server-rs/src/routes/model_manager.rs#L126) |
-| Google Gemini | `generativelanguage.googleapis.com` | `GOOGLE_API_KEY` [RISK: HIGH] | [gemini.rs:L142](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/server-rs/src/agent/gemini.rs#L142), [model_manager.rs:L135](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/server-rs/src/routes/model_manager.rs#L135) |
-| Groq | `api.groq.com` | `GROQ_API_KEY` [RISK: HIGH] | [groq.rs:L136](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/server-rs/src/agent/groq.rs#L136), [model_manager.rs:L171](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/server-rs/src/routes/model_manager.rs#L171) |
-| Inception | `api.inceptionlabs.ai` | `INCEPTION_API_KEY` [RISK: HIGH] | [provider.rs:L393](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/server-rs/src/agent/runner/provider.rs#L393) |
-| DeepSeek | `api.deepseek.com` | `DEEPSEEK_API_KEY` [RISK: HIGH] | [provider.rs:L396-414](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/server-rs/src/agent/runner/provider.rs#L396-L414) |
+| OpenAI | `api.openai.com` | `OPENAI_API_KEY` [RISK: HIGH] | [provider.rs:L384](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/server-rs/src/agent/runner/provider.rs#L384), [model_manager.rs:L172](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/server-rs/src/routes/model_manager.rs#L172) |
+| Anthropic | `api.anthropic.com` | `ANTHROPIC_API_KEY` [RISK: HIGH] | [anthropic.rs:L116](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/server-rs/src/agent/anthropic.rs#L116), [model_manager.rs:L126](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/server-rs/src/routes/model_manager.rs#L126) |
+| Google Gemini | `generativelanguage.googleapis.com` | `GOOGLE_API_KEY` [RISK: HIGH] | [gemini.rs:L142](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/server-rs/src/agent/gemini.rs#L142), [model_manager.rs:L135](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/server-rs/src/routes/model_manager.rs#L135) |
+| Groq | `api.groq.com` | `GROQ_API_KEY` [RISK: HIGH] | [groq.rs:L136](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/server-rs/src/agent/groq.rs#L136), [model_manager.rs:L171](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/server-rs/src/routes/model_manager.rs#L171) |
+| Inception | `api.inceptionlabs.ai` | `INCEPTION_API_KEY` [RISK: HIGH] | [provider.rs:L393](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/server-rs/src/agent/runner/provider.rs#L393) |
+| DeepSeek | `api.deepseek.com` | `DEEPSEEK_API_KEY` [RISK: HIGH] | [provider.rs:L396-414](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/server-rs/src/agent/runner/provider.rs#L396-L414) |
 
 ### 2.1 Network Data Path (Cloud Providers)
 
@@ -131,7 +150,7 @@ The engine automatically detects the feature set of your models:
 The vault uses the browser's standard **SubtleCrypto API**, requiring a **Secure Context**:
 
 - **Local Access**: `localhost` and `127.0.0.1` are secure by default.
-- **Remote Access**: Accessing the dashboard via a local network IP (e.g., `http://192.168.1.10:5173`) will **disable** credential features. You must set up **HTTPS** to access the vault remotely.
+- **Remote Access**: Accessing the dashboard via a local network IP (e.g., `http://10.0.0.1:5173`) will **disable** credential features. You must set up **HTTPS** to access the vault remotely.
 
 > [!IMPORTANT]
 > Never claim vault features work over plain HTTP on a LAN IP. **HTTPS is required** for remote vault access.
@@ -154,9 +173,9 @@ The engine monitors provider health using a state machine:
 
 ---
 
-**Complete Lexicon**: For the authoritative technical breakdown, see the main repository [`GLOSSARY.md`](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/docs/GLOSSARY.md). Every `[[Glossary#term|term]]` link on this page resolves to an entry there.
+**Complete Lexicon**: For the authoritative technical breakdown, see the main repository [`GLOSSARY.md`](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/docs/GLOSSARY.md). Every `[[Glossary#term|term]]` link on this page resolves to an entry there.
 
-<!-- Last verified against commit bbcf0d4 on 2026-10-01 -->
+<!-- Last verified against commit b1c347b1 on 2026-06-11 -->
 [//]: # (wiki-page: LLM-Providers)
 
 
