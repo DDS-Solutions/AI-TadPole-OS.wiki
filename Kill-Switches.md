@@ -1,10 +1,9 @@
 ---
 title: "Kill Switches"
 tier: "3"
-status: "verified"
+status: "reviewed"
 version: "1.2.0"
-last-verified: "2026-06-17"
-commit: "b1c347b1"
+last-verified: "2026-10-30"
 network-badge: "none"
 risk-tags:
   - "RISK: HIGH"
@@ -85,7 +84,7 @@ curl -X POST http://localhost:8000/v1/engine/shutdown -H "Authorization: Bearer 
 | Single agent misbehaving | **[Button] Reject** in Oversight Queue | Targeted, non-destructive |
 | Multiple agents out of control | **[Button] Halt Agents** (`handle_kill_switch`) | Stops all agents, preserves engine |
 | Engine unresponsive or security breach | **[Button] Kill Engine** (`handle_kill_engine`) | Full process termination |
-| Budget overspend detected | Budget Guard auto-halts | Automatic via `BudgetExhausted` error |
+| Budget reservation denied | The affected provider call is not dispatched; the runner reports `BUDGET_EXHAUSTED` (HTTP 402) | Per-agent/per-mission quota enforcement; does not globally halt all agents |
 
 ---
 
@@ -111,9 +110,7 @@ In addition to server-side kill switches, the frontend implements a **[[Glossary
 ## 4. Local-First Pledge
 
 > [!IMPORTANT]
-> **100% Local-First / Zero Data Leaks.**
-> - All emergency controls are executed locally. No telemetry or execution signals are transmitted outside the local network.
-> - The shutdown controls and state persistence checks are processed entirely on your local machine.
+> Halt and shutdown controls affect the local engine process and dispatch state. They are not network-egress controls and do not cancel requests already sent to external providers. The engine may continue recording local telemetry or sending configured service traffic while it remains running.
 
 ---
 

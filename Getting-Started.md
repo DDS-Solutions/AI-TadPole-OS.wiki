@@ -17,6 +17,19 @@ risk-tags:
 
 This guide walks you through booting your Tadpole OS local node, accessing the dashboard for the first time, and running your first virtual employee project.
 
+> [!TIP]
+> **Skip the build step**: Download the pre-built native desktop bundle from [GitHub Releases](https://github.com/DDS-Solutions/AI-TadPole-OS/releases/latest) for instant launch on Windows, macOS, or Linux — no Rust or Node.js install required.
+
+| Platform | Download |
+|----------|----------|
+| **Windows** | [⬇️ Windows Installer (.exe)](https://github.com/DDS-Solutions/AI-TadPole-OS/releases/latest) |
+| **macOS Universal** | [🍏 macOS Universal (.dmg)](https://github.com/DDS-Solutions/AI-TadPole-OS/releases/latest) — Apple Silicon & Intel |
+| **Linux** | [🐧 Linux (.deb / .AppImage)](https://github.com/DDS-Solutions/AI-TadPole-OS/releases/latest) |
+
+> [!NOTE]
+> **macOS Gatekeeper**: The `.dmg` is ad-hoc signed (no Apple notarization). On first launch right-click → **Open**, or run: `xattr -cr /Applications/AI-Tadpole-OS.app`.
+> Runtime data is written to `~/Library/Application Support/com.tadpole.os/` — not inside the `.app` bundle.
+
 ---
 
 ## 1. Prerequisites
@@ -31,7 +44,7 @@ Before starting, ensure you have the following installed on your office computer
 | **Ollama** (optional) | Latest | Local LLM inference (fully offline) |
 
 > [!TIP]
-> For a fully local, zero-network setup, install **Ollama** and download a model such as `llama3:8b`. This allows all AI processing to remain on your hardware.
+> To run inference through local hardware, install **Ollama** and download a model such as `llama3:8b`. This routes model inference to that local endpoint; other engine features, integrations, and the global privacy monitor may still use the network. Apply host/network egress controls for an offline deployment.
 
 → *See [[Installation|§2]] for detailed compilation and dependency steps.*
 
@@ -153,6 +166,7 @@ Once the agent completes, review the generated draft on the **Workspaces** page 
 | Follow real SMB workflows | [[Daily-Workflows]] |
 | Configure environment variables | [[Configuration]] |
 | Understand security controls | [[Vault-&-Credentials]] |
+| Build or install macOS Universal `.dmg` | [[Installation#7-macos-universal-desktop-installation]] |
 
 ---
 

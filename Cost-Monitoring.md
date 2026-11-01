@@ -1,10 +1,9 @@
 ---
 title: "Cost Monitoring"
 tier: "3"
-status: "verified"
+status: "reviewed"
 version: "1.2.0"
-last-verified: "2026-06-17"
-commit: "b1c347b1"
+last-verified: "2026-10-30"
 network-badge: "none"
 risk-tags:
   - "RISK: MEDIUM"
@@ -93,11 +92,11 @@ The `Command_Table` component is embedded in the **Oversight** page and provides
 
 ### 2.2 Per-Agent Budget Tracking & Custom Model Rates
 
-Each agent tracks its own cost accumulation via `RunContext::current_cost_usd`. Cost computation is driven by `calculate_cost_with_custom_rates` in `server-rs/src/agent/rates.rs`:
+Each agent tracks its own cost accumulation via `RunContext.mission_state.current_cost_usd`. Cost computation is driven by `calculate_cost_with_custom_rates` in `server-rs/src/agent/rates.rs`:
 - **Custom Model Rates**: When a model in the Model Registry has configured `input_cost_per_m` (`$/M input tokens`) and `output_cost_per_m` (`$ /M output token`), expenditure is calculated exactly:
   $$\text{Cost} = \left(\frac{\text{input\_tokens}}{1,000,000} \times \text{input\_cost\_per\_m}\right) + \left(\frac{\text{output\_tokens}}{1,000,000} \times \text{output\_cost\_per\_m}\right)$$
 - **Default Fallback**: If custom rates are unconfigured, the engine falls back to standard provider rate tables (e.g. OpenAI, Anthropic, Gemini, DeepSeek, Groq). Local models (Ollama) default to `$0.00`.
-- **Enforcement**: When cumulative cost exceeds `RunContext::budget_usd`, the runner raises `BudgetExhausted` and the mission halts safely.
+- **Enforcement**: When cumulative cost exceeds `RunContext.mission_state.budget_usd`, the runner raises `BudgetExhausted` and the mission halts safely.
 
 ---
 
@@ -123,17 +122,15 @@ The engine tracks tokens globally via `GovernanceHub::tpm_accumulator` ([gov.rs:
 | Metric | Source | Description |
 |--------|--------|-------------|
 | TPM (Tokens Per Minute) | `GovernanceHub::tpm_accumulator` ([gov.rs:L38](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/server-rs/src/state/hubs/gov.rs#L38)) | Global token throughput counter |
-| Per-run cost | `RunContext::current_cost_usd` | Cumulative cost for the active agent run |
-| Budget cap | `RunContext::budget_usd` | Maximum spend allowed for the run |
+| Per-run cost | `RunContext.mission_state.current_cost_usd` | Cumulative cost for the active agent run |
+| Budget cap | `RunContext.mission_state.budget_usd` | Maximum spend allowed for the run |
 
 ---
 
 ## 5. Local-First Pledge
 
 > [!IMPORTANT]
-> **100% Local-First / Zero Data Leaks.**
-> - All token counting, spending accumulation, and budget monitoring processes occur 100% locally.
-> - No usage statistics or billing telemetry is ever transmitted to external trackers.
+> **Local accounting is separate from provider traffic.** The engine records usage and budget state locally. When a cloud model provider is selected, request content and provider-side usage are handled by that provider. Local accounting does not establish a system-wide no-egress guarantee.
 
 ---
 

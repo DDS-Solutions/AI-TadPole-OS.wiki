@@ -1,10 +1,9 @@
 ---
 title: "Network Boundaries"
 tier: "3"
-status: "verified"
+status: "reviewed"
 version: "1.2.0"
-last-verified: "2026-06-17"
-commit: "b1c347b1"
+last-verified: "2026-10-30"
 network-badge: "optional"
 risk-tags:
   - "RISK: HIGH"
@@ -14,14 +13,14 @@ risk-tags:
 
 ☁️ REQUIRES NETWORK
 
-This page documents the network security boundaries of Tadpole OS, including CORS configuration, loopback bindings, proxy trusts, and the local-first pledge enforcement.
+This page documents selected network settings and provider routing. It does not define or enforce a system-wide network boundary.
 
 ---
 
 ## 1. Local-First Architecture
 
 > [!IMPORTANT]
-> **100% Local-First / Zero Data Leaks.** Tadpole OS is designed to operate entirely on your local network. No data is transmitted to any external server unless you explicitly configure a cloud LLM provider.
+> **Provider routing is not network isolation.** The engine can use local model endpoints or configured cloud providers. Other configured integrations can also use the network. Use host or network firewall rules to enforce a full egress policy.
 
 ### 1.1 Default Binding
 
@@ -62,21 +61,20 @@ To expose the engine to your local network (e.g., for multi-machine access), cha
 
 | Setting | Default | Description |
 |---------|---------|-------------|
-| `PRIVACY_MODE` [RISK: HIGH] | `false` | When `true`, **strictly blocks all outbound cloud AI connections**. |
+| `PRIVACY_MODE` [RISK: HIGH] | `false` | When `true`, runner model selection excludes cloud model slots. This is not a general egress block. |
 
-When Privacy Mode is active:
-- All cloud provider API calls are rejected at the engine level.
-- Only local providers (Ollama) are permitted.
-- The `GovernanceHub::privacy_mode` flag is set to `true`.
+When global or per-cluster Privacy Mode is active, runner model selection uses an available local endpoint; if none is available, the runner does not dispatch that cloud model call. The direct MCP execution route has a separate global-mode check for selected tool names containing `google`, `openai`, or `anthropic`; it does not block arbitrary network tools or egress.
+
+The global privacy monitor also sends periodic HTTP `HEAD` reachability probes to `https://www.google.com` and `https://10.0.0.1` (the latter appears twice in its canary list) while global Privacy Mode is on. It reports a reachable canary but does not prevent the request or block other traffic. Therefore the Privacy Shield alone does not provide an air gap.
 
 > [!TIP]
-> Enable `PRIVACY_MODE=true` for maximum data security when processing sensitive documents (e.g., financial records, legal contracts, medical data).
+> Enable Privacy Mode to constrain runner model selection to local endpoints. For sensitive data, also verify the selected endpoint and enforce network egress controls at the host or network layer.
 
 ---
 
 ## 5. Network Egress Map
 
-The following features require network egress. All other features operate fully locally.
+This is a non-exhaustive list of network activity. Other configured providers, tools, connectors, and deployment components can also use the network; verify actual egress at the host/network layer.
 
 | Feature | Endpoint | Trigger | Page Reference |
 |---------|----------|---------|---------------|
@@ -84,6 +82,7 @@ The following features require network egress. All other features operate fully 
 | Cloud STT (Speech-to-Text) | Cloud STT provider | User starts voice channel with cloud provider | [[Chat-&-Voice|§2]] |
 | Discord Notifications | Discord webhook URL | `DISCORD_WEBHOOK` configured | [[Configuration|§2]] |
 | Template Installation | Git repository URL | Installing swarm template from remote repo | [[Configuration|§9]] |
+| Privacy reachability monitor | `www.google.com`, `10.0.0.1` | Global Privacy Mode is enabled; periodic `HEAD` probes | `server-rs/src/services/privacy.rs` |
 
 ---
 
@@ -149,7 +148,7 @@ For vault and credential features to function, the browser requires a **Secure C
 - **[Toggle] PRIVACY_MODE**
   - *Default state*: `false` (Disabled).
   - *Visible location*: Settings page → **Governance Settings** section.
-  - *Observable side effect*: Restricts the LLM client to Ollama local providers and blocks all cloud connections.
+  - *Observable side effect*: Restricts runner model selection to local endpoints. It does not block general network egress; global mode also sends periodic reachability probes.
   - *Keyboard shortcut*: None.
   - *Missing in build*: Always present.
 

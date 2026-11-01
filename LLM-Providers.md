@@ -99,37 +99,42 @@ The credential manager for local and cloud AI providers. All API keys are encryp
 
 ## 2. Supported Cloud Providers
 
+### Saving and testing connection settings
+
+Save, Test, and Discover share validated connection drafts. Leave the API key blank to retain the saved credential. Use the explicit removal control and save before testing or discovering without that key. Test can use the entered draft; Discover requires endpoint, protocol, and custom-header changes to be saved first. A failed save restores only the affected provider metadata and credential entry. Concurrent saves for the same provider are rejected until the current request finishes.
+
 | Provider | Endpoint | Env Variable | Code Reference |
 |----------|----------|-------------|----------------|
-| OpenAI | `api.openai.com` | `OPENAI_API_KEY` [RISK: HIGH] | [provider.rs:L384](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/server-rs/src/agent/runner/provider.rs#L384), [model_manager.rs:L172](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/server-rs/src/routes/model_manager.rs#L172) |
+| OpenAI | `api.openai.com` | `OPENAI_API_KEY` [RISK: HIGH] | `server-rs/src/agent/runner/provider/resolution/mod.rs` |
 | Anthropic | `api.anthropic.com` | `ANTHROPIC_API_KEY` [RISK: HIGH] | [anthropic.rs:L116](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/server-rs/src/agent/anthropic.rs#L116), [model_manager.rs:L126](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/server-rs/src/routes/model_manager.rs#L126) |
 | Google Gemini | `generativelanguage.googleapis.com` | `GOOGLE_API_KEY` [RISK: HIGH] | [gemini.rs:L142](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/server-rs/src/agent/gemini.rs#L142), [model_manager.rs:L135](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/server-rs/src/routes/model_manager.rs#L135) |
 | Groq | `api.groq.com` | `GROQ_API_KEY` [RISK: HIGH] | [groq.rs:L136](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/server-rs/src/agent/groq.rs#L136), [model_manager.rs:L171](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/server-rs/src/routes/model_manager.rs#L171) |
-| Inception | `api.inceptionlabs.ai` | `INCEPTION_API_KEY` [RISK: HIGH] | [provider.rs:L393](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/server-rs/src/agent/runner/provider.rs#L393) |
-| DeepSeek | `api.deepseek.com` | `DEEPSEEK_API_KEY` [RISK: HIGH] | [provider.rs:L396-414](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/server-rs/src/agent/runner/provider.rs#L396-L414) |
+| Inception | `api.inceptionlabs.ai` | `INCEPTION_API_KEY` [RISK: HIGH] | `server-rs/src/agent/runner/provider/resolution/mod.rs` |
+| DeepSeek | `api.deepseek.com` | `DEEPSEEK_API_KEY` [RISK: HIGH] | `server-rs/src/agent/runner/provider/resolution/mod.rs` |
 
 ### 2.1 Network Data Path (Cloud Providers)
 
 | Data Sent | To Which Endpoint | Trigger | Server-Side Logging? |
 |-----------|-------------------|---------|---------------------|
-| Prompt payloads + decrypted API token | Provider endpoint (see table above) | User triggers generation query | Varies by provider policy |
+| Task prompt + selected decrypted provider API key | Configured Tadpole OS engine endpoint | User dispatches a task from the browser | Engine receives the request; consult the current logging/redaction paths before making a no-log claim |
+| Prompt payload + provider credential | Selected provider endpoint (see table above) | Engine performs a cloud generation query | Varies by provider policy |
 | Model list request | Provider endpoint | Dashboard loads Model Inventory | Varies by provider policy |
 
 > [!WARNING]
-> **Zero Leaks Pledge**: Payload structures are processed completely in memory; plaintext keys are never written to disk or logged by Tadpole OS. However, once data reaches the cloud provider, it is subject to their data handling policies.
+> **Credential handling**: Browser vault entries are encrypted at rest. Task dispatch sends the selected decrypted API key from the browser to the configured engine; cloud inference then sends the prompt and credential to the selected provider. Use a trusted engine endpoint and HTTPS when remote. Engine credential persistence depends on the explicit Persist to Engine setting and engine configuration.
 
 ---
 
 ## 3. Local Provider (Ollama)
 
-For fully local, zero-network AI inference:
+To send inference requests to a local Ollama endpoint:
 
 | Setting | Value |
 |---------|-------|
 | `OLLAMA_HOST` [RISK: MEDIUM] | Default: `http://localhost:11434` |
-| Network Egress | **None** — all processing on local hardware |
+| Model request destination | Configured Ollama endpoint (default `http://localhost:11434`); other engine features may still use the network |
 
-The engine auto-discovers available Ollama models on startup. No API key is required.
+The engine auto-discovers available Ollama models on startup. No API key is required for Ollama. This keeps that inference request on the configured local endpoint; it does not prevent other engine features, integrations, or the global privacy monitor from using the network. Apply host/network controls for offline operation.
 
 ---
 

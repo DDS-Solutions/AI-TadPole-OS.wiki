@@ -1,10 +1,9 @@
 ---
 title: "Approvals & Quotas"
 tier: "3"
-status: "verified"
+status: "reviewed"
 version: "1.3.0"
-last-verified: "2026-08-08"
-commit: "b1c347b1"
+last-verified: "2026-10-30"
 network-badge: "none"
 risk-tags:
   - "RISK: HIGH"
@@ -13,7 +12,7 @@ risk-tags:
 
 # ✅ Approvals & Quotas
 
-All action oversight, budget caps, and system verification checks operate locally under your node boundaries.
+The engine stores oversight and quota state locally, while configured model providers and external tools may still receive requests over the network. Local governance state is not a network-egress boundary.
 
 ---
 
@@ -155,9 +154,7 @@ The **Safe Execution** toggle in [[Chat-&-Voice|SovereignChat]] provides an addi
 ## 5. Local-First Pledge
 
 > [!IMPORTANT]
-> **100% Local-First / Zero Data Leaks.**
-> - All approval decisions, quota settings, and system health metrics are stored and processed entirely on your local machine.
-> - No local network configuration or administrative telemetry is ever sent to external endpoints.
+> Approval and quota state is maintained by the local engine. This describes where the engine stores its governance state; it does not guarantee that provider requests, external tools, or other configured integrations stay local.
 
 ---
 

@@ -49,7 +49,7 @@ System sync workers automatically index changes in your mapped directories:
 
 | Configuration | Technology Stack | Best For | Why Choose This? |
 |:---|:---|:---|:---|
-| **Default Build** (`default = []`) | **Graph Intelligence + BM25 + SQLite** | Standard CLI, Edge Workstations, Air-gapped Bunkers | **Zero compilation friction**: Compiles pure Rust without C++/Protoc/libclang prerequisites. Instant execution, zero embedding token costs, 100% deterministic AST code search and SOP compliance. |
+| **Default Build** (`default = []`) | **Graph Intelligence + BM25 + SQLite** | Standard CLI, Edge Workstations, Offline-capable deployments with host egress controls | **Zero compilation friction**: Compiles pure Rust without C++/Protoc/libclang prerequisites. Graph + BM25 search needs no embedding API; a disconnected deployment still requires local models and dependencies. The global Privacy Shield monitor makes periodic reachability probes, so it is not an air-gap control. |
 | **Enhanced Cognitive Build** (`--features vector-memory`) | **LanceDB (Arrow) + Graph + BM25** | Deep Multi-Agent Swarms, Semantic Catalogs | **Fuzzy episodic recall**: Enables natural language similarity across unbounded mission monologues, past debugging logs, and semantic mapping across the 223-agent catalog even with zero keyword overlap. |
 
 ### 2.2 Graph Intelligence vs. Vector Memory (GraphRAG Synergy)
@@ -61,7 +61,7 @@ System sync workers automatically index changes in your mapped directories:
 
 | Component | Path | Description |
 |-----------|------|-------------|
-| **Mission Knowledge** | `data/memory.lance/` | Per-mission document embeddings |
+| **Mission Knowledge** | `data/workspaces/<cluster-id>/missions/<mission-id>/scope.lance` | Per-mission vector scope when the optional `vector-memory` feature is enabled |
 | **Swarm Vault** | `ResourceHub::swarm_vault` | Global swarm-wide knowledge vault for cross-mission intelligence |
 | **Knowledge Store** | `ResourceHub::knowledge_store` | Persistent cross-cluster Institutional Knowledge Store (IKS), supporting OKF-compliant frontmatter schemas (stored in SQLite columns `concept_type`, `title`, `description`, `resource_uri`, `tags`). |
 
@@ -167,7 +167,7 @@ The [[Glossary#rag-scope|RAG Scope]] defines the data ingestion context that lim
 
 Tadpole OS implements dialogue context compaction in the `ContextManager` to keep LLM context within hardware boundaries:
 - **$O(N)$ Linear Compactor**: Iteratively filters dialogue history in linear time, stripping large code logs from older messages while leaving the last 4 reasoning turns fully intact.
-- **Resilient Fallback**: Employs a regex-based parser if LLM summarization fails, guaranteeing zero loss of structural turn coherence.
+- **Resilient Fallback**: Employs a regex-based parser if LLM summarization fails. It preserves message structure where parsing succeeds but does not guarantee that all semantic detail is retained.
 
 ---
 

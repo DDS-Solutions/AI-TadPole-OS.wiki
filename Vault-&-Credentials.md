@@ -1,10 +1,9 @@
 ---
 title: "Vault & Credentials"
 tier: "3"
-status: "verified"
+status: "reviewed"
 version: "1.2.0"
-last-verified: "2026-06-17"
-commit: "b1c347b1"
+last-verified: "2026-10-30"
 network-badge: "required"
 risk-tags:
   - "RISK: HIGH"
@@ -30,8 +29,9 @@ All external API connections use the client-side **`use_vault_store`** framework
 
 > [!IMPORTANT]
 > - Keys are decrypted **only in memory** during active runs.
-> - Plaintext keys are **never written to disk**.
-> - Plaintext keys are **never transmitted** to the Tadpole OS backend.
+> - The browser stores the encrypted vault value in `localStorage`; the master passphrase is used by browser-side key handling.
+> - For task dispatch, the browser sends the decrypted provider API key in the request body to the configured Tadpole OS engine, which uses it for the selected provider call. This is not end-to-end encryption from the engine.
+> - Use only a trusted engine endpoint and HTTPS when the engine is remote. The selected cloud provider receives the request sent to it.
 
 ---
 
@@ -143,10 +143,7 @@ The `TADPOLE_ALLOW_LOCAL_HTTP` [RISK: HIGH] env var can bypass this check for de
 ## 6. Local-First Pledge
 
 > [!IMPORTANT]
-> **100% Local-First / Zero Data Leaks.**
-> - The vault is entirely client-side. No vault data is ever sent to any backend server.
-> - The [[Glossary#master-passphrase|Master Passphrase]] is used solely for local key derivation and is never transmitted.
-> - All encryption/decryption occurs in the browser's Web Worker thread.
+> **Browser credential storage has a local boundary.** The vault store persists encrypted configuration in browser storage and shares lock state across tabs. The master passphrase is used by the browser-side key handling. This does not guarantee that credentials or prompts remain local when a configured provider or integration is used; review each outbound request path and use host/network controls for broader egress restrictions.
 
 → *See [[LLM-Providers|§2.1]] for the data path when API keys are used for cloud provider calls.*
 → *See [[Network-Boundaries|§5]] for network egress boundary rules.*

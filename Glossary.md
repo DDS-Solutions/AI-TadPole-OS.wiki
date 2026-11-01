@@ -88,8 +88,8 @@ Parameters:
 - active_agents (AtomicU32): Definition: Number of agents currently executing tasks.
 - recruit_count (AtomicU32): Definition: Total number of recruitment operations performed.
 - tpm_accumulator (AtomicUsize): Definition: Global TPM (Tokens Per Minute) accumulator for telemetry.
-- privacy_mode (AtomicBool): Definition: Global Privacy Shield: When true, all external cloud provider traffic is blocked across all clusters.
-- cluster_privacy_policies (DashMap<String, bool>): Definition: Per-Cluster Privacy Policies: Maps cluster_id to a boolean flag enforcing 100% local air-gapped execution for specific mission clusters when global privacy mode is hybrid.
+- privacy_mode (AtomicBool): Definition: Global Privacy Shield flag. When true, runner model selection uses local endpoints across clusters; this does not block arbitrary process egress. The global reachability monitor also sends periodic `HEAD` probes.
+- cluster_privacy_policies (DashMap<String, bool>): Definition: Per-cluster Privacy Shield overrides. A true value constrains runner model selection for that cluster to local endpoints; it does not provide company isolation or an air gap.
 - failover_amber_threshold (AtomicU32): Definition: Failover Amber threshold (failures before status becomes Amber, Default: 3).
 - failover_red_threshold (AtomicU32): Definition: Failover Red threshold (failures before status becomes Red, Default: 5).
 - failover_max_attempts (AtomicU32): Definition: Failover Max attempts (max retries to alternate models, Default: 3).
@@ -215,54 +215,23 @@ Failure Conditions: N/A
 ### RunContext
 [Tier 2: Admin]
 Type: struct
-Purpose: Data container carrying mission state and environment throughout an execution loop.
-Parameters:
-- agent_id (String): Definition: Unique identifier for the agent.
-- name (String): Definition: Human-readable name of the agent.
-- role (String): Definition: Dynamic role assigned to the agent.
-- department (String): Definition: Functional department of the agent.
-- description (String): Definition: Summary of the agent's responsibilities.
-- model_config (ModelConfig): Definition: Primary LLM configuration.
-- skills (`Vec<String>`): Definition: List of enabled custom files/skills.
-- workflows (`Vec<String>`): Definition: List of SOP workflows registered to the agent.
-- agent_models (AgentModels): Definition: Alternate slots for planning and execution LLMs.
-- mcp_tools (`Vec<String>`): Definition: List of tool names exposed by active MCP servers.
-- mission_id (String): Definition: Unique identifier for the current cluster mission.
-- user_id (`Option<String>`): Definition: Optional identifier of the initiating user.
-- depth (u32): Definition: Swarm recursion depth level (limit-controlled).
-- lineage (`Vec<String>`): Definition: Parent agent IDs leading to this instance.
-- provider_name (String): Definition: Name of the active LLM provider.
-- workspace_root (PathBuf): Definition: Sandbox directory for file operations.
-- fs_adapter (FilesystemAdapter): Definition: Zero-trust adapter restricting path traversals.
-- safe_mode (bool): Definition: When enabled, hazardous commands/actions require user confirmation.
-- analysis (bool): Definition: Toggle flag for deep tracing metrics.
-- traceparent (`Option<String>`): Definition: OTel trace context propagation header.
-- last_accessed_files (`Arc<Mutex<Vec<String>>>`): Definition: Dynamic tracking of files read during execution.
-- modified_files (`Arc<Mutex<Vec<String>>>`): Definition: Dynamic tracking of files modified during execution.
-- commands_run (`Arc<Mutex<HashSet<String>>>`): Definition: Set of external shell commands run by the agent.
-- allowed_files (`Option<Vec<String>>`): Definition: Specific file whitelist constraints (if sandbox-configured).
-- recent_findings (`Option<String>`): Definition: Cached discoveries/findings for cross-turn retention.
-- working_memory (Value): Definition: Ephemeral JSON scratchpad for the agent's internal state.
-- base_dir (PathBuf): Definition: Root persistence directory of the engine server.
-- summarized_history (`Option<String>`): Definition: Compacted representation of past turns to reduce token window pressure.
-- structured_output (bool): Definition: Toggle flag requesting structured JSON format.
-- backlog (`Option<Arc<Mutex<MissionBacklog>>>`): Definition: Queue of pending subtasks generated during execution.
-- primary_goal (`Option<String>`): Definition: The top-level mission goal string.
-- budget_usd (f64): Definition: Monetary cap allocated for the run.
-- current_cost_usd (f64): Definition: Total cost incurred during the active run (cumulative).
-- reasoning_depth (u32): Definition: Number of steps used for reasoning/CoT.
-- act_threshold (f32): Definition: Score threshold for taking actions.
-- max_turns (u32): Definition: Maximum iterations allowed for the run loop.
-- authority_level (RoleAuthorityLevel): Definition: Dynamic permission tier mapped to the agent's role.
-- resource_weights (`HashMap<String, f32>`): Definition: Resource priority distribution parameters.
-- graph_context (`Option<String>`): Definition: Codebase symbol relationships injected for target files.
-- verification_passed (bool): Definition: Flag tracking testing verification results.
-- visible_transcript (`Vec<serde_json::Value>`): Definition: The agent's current turn history as raw JSON, visible for context-compression decisions.
-- conductor_plan (`Option<Arc<ConductorPlan>>`): Definition: The active Conductor DAG plan for the current mission, if one has been generated.
-- sub_budget_usd (`Option<f64>`): Definition: Optional per-sub-agent budget cap, overriding the global `budget_usd` for spawned child agents.
+Purpose: Carries authoritative grouped state and shared execution evidence through an agent run.
+Implementation: `server-rs/src/agent/runner/mod.rs`; assembly delegates to `context/{resolution,preparation,memory}.rs`.
+
+| Field group | Contents |
+| --- | --- |
+| `identity: AgentIdentity` | `agent_id`, `name`, `role`, `department`, `description`, `authority_level` |
+| `mission_state: MissionState` | `mission_id`, `cluster_id`, `user_id`, `depth`, `lineage`, `primary_goal`, `budget_usd`, `current_cost_usd`, `sub_budget_usd` |
+| `env: Environment` | `workspace_root`, `fs_adapter`, `base_dir` |
+
+Model configuration, skills, workflows, MCP declarations, prompt inputs, and reasoning limits remain direct fields. Execution evidence (read/modified files, commands, execution records, metrics, and dispatch accounting) uses shared `Arc` handles where declared in the source. Cloning a context preserves those handles rather than creating independent evidence stores.
+
+`execution_generation` captures ownership for durable completion. Stop or replacement advances the agent epoch; parallel workflow siblings share it. Finalization rejects stale ownership before updating durable state. `RunContext::from_tool_ctx` is a partial bridge for isolated tool handlers, not full mission preparation.
+
+Examples: `ctx.identity.agent_id`, `ctx.mission_state.lineage`, and `ctx.env.workspace_root`. The former duplicate flat fields have been removed.
 Return Value: N/A
-Side Effects: N/A
-Failure Conditions: N/A
+Side Effects: Assembly may prepare workspace/history and optional memory enrichment.
+Failure Conditions: Invalid workspace or configuration prevents setup; optional memory failures retain their warning/fallback paths.
 
 ### ModelConfig
 [Tier 2: Admin]
@@ -569,7 +538,7 @@ Implementation Hook: `RoleAuthorityLevel::Management` / `state.registry.list_act
 [Tier 1: Operator]
 Type: Terminology
 Purpose: A communications constraint in the SovereignChat that restricts broadcasted instructions to all agents and sub-agents assigned to a specific workspace folder or cluster.
-Implementation Hook: `SovereignChat` / `RunContext::department`
+Implementation Hook: `SovereignChat` / `RunContext.identity.department`
 
 ### Engine Shutdown
 [Tier 3: Security]
@@ -633,7 +602,7 @@ Implementation Hook: `AppState` / `AgentRunner`
 [Tier 1: Operator]
 Type: Terminology
 Purpose: An isolated local project directory containing state files, agent logs, configurations, and workspaces grouped toward a single business goal.
-Implementation Hook: `GovernanceHub::max_clusters` / `RunContext::mission_id`
+Implementation Hook: `GovernanceHub::max_clusters` / `RunContext.mission_state.mission_id`
 
 ### RAG Scope
 [Tier 2: Admin]
@@ -770,5 +739,31 @@ Implementation Hook: `server-rs/src/utils/parser.rs`
 Type: Algorithm
 Purpose: String similarity metric used by the Active Documentation Guard to suggest the closest live symbol name when a docstring reference cannot be resolved. Implemented via the `strsim` crate (`strsim::jaro_winkler`). Suggestions are shown at similarity ≥ 0.85 and applied automatically when `--fix` is passed.
 Implementation Hook: `server-rs/src/bin/graph_query/doc_guard.rs`
+
+### Dual-Plane Sovereign Hierarchy
+[Tier 1: Core Sovereign Governance]
+Type: Architectural Governance Model
+Purpose: Defines the target separation in `directives/IDENTITY.md`. Plane 1 is supported by the generic engine runner; company-scoped Plane 2 execution remains pending:
+- `Plane 1 (Engine-Maintenance)`: Self-knowing, self-operating, self-fixing, and self-improving codebase lifecycle engine (`server-rs/`, `src/`, `execution/`, `.agent/skills/`).
+- `Plane 2 (SMB-Digital-Twin)`: Planned local-first, company-agnostic business runtime. Until company-scoped authorization and storage exist, use synthetic inputs and stop workflows at preview.
+Implementation Hook: `directives/IDENTITY.md`, `.agent/skills/intelligent-routing/scripts/route_dispatcher.py`
+
+### AI Digital Twin (SMB)
+[Tier 1: Business Operations]
+Type: Target Business Runtime
+Purpose: Planned local-first virtual counterpart of a Small-to-Medium Business (SMB) for founder-voice calibration, data validation, PII handling, and customer/financial workflows. Company-scoped execution and storage are pending; current skill and outward components do not provide this isolation. Use synthetic inputs and stop at preview.
+Implementation Hook: `server-rs/src/agent/outward/outward_gateway.rs`, `server-rs/src/agent/outward/customer_catalog.rs`, `.agent/skills/digital-twin-voice/SKILL.md`, `.agent/skills/smb-data-ingestion/SKILL.md`
+
+### Company-Agnostic Workflows
+[Tier 1: Business Operations & Architecture]
+Type: Domain Abstraction Pattern
+Purpose: Target pattern for decoupling reusable process definitions from company branding, offerings, and credentials. The specification requires identical definitions to work across practice and live workspaces via scoped connectors and `BusinessProfile` state; this runtime is pending. Do not execute live business workflows; stop at synthetic preview.
+Implementation Hook: `docs/specs/mock-smb-digital-twin.md`, `server-rs/src/agent/outward/outward_gateway.rs`
+
+### FR-11 Permission Firewall
+[Tier 3: Security & Governance]
+Type: Dual-Plane Security Requirement
+Purpose: Requires capability separation between `Plane 1 (Engine-Maintenance)` and `Plane 2 (SMB-Digital-Twin)`. The generic runner currently rejects only identities whose stored `department` exactly matches `Plane 2: SMB-Digital-Twin` (case-insensitive); other labels do not activate the guard. This is not full Plane 2 enforcement or a company-scoped runtime. Business workflows must stop at synthetic preview until scoped authorization and storage exist; Plane 1 agents must keep company records and customer PII out of source control and engine-level memory.
+Implementation Hook: `directives/IDENTITY.md`, `docs/specs/mock-smb-digital-twin.md`
 
 ---

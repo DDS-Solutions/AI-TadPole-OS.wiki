@@ -61,7 +61,7 @@ This page is the comprehensive reference for all environment variables, feature 
 | `DISCORD_WEBHOOK` | [RISK: HIGH] | string | `""` | Discord notification webhook URL |
 
 > [!WARNING]
-> Cloud provider API keys are decrypted only in memory during active runs. Plaintext keys are never written to disk or transmitted to the Tadpole OS backend. See [[Vault-&-Credentials|§1]] for the full security model.
+> Provider API keys are stored encrypted in the browser vault. During task dispatch, the browser sends the decrypted key in the request body to the configured Tadpole OS engine, which uses it for the provider call. Use a trusted engine endpoint and HTTPS when remote; see [[Vault-&-Credentials|§1]] for details.
 
 → *See [[LLM-Providers|§2]] for provider-specific configuration details.*
 
@@ -98,7 +98,7 @@ This page is the comprehensive reference for all environment variables, feature 
 
 | Variable | Risk | Type | Default | Description |
 |----------|------|------|---------|-------------|
-| `DATABASE_URL` | [RISK: HIGH] | string | `sqlite://data/tadpole.db` | Database connection file path. |
+| `DATABASE_URL` | [RISK: HIGH] | string | Unset: `data/state/tadpole.db` | Database connection path. If unset, an existing legacy `data/tadpole.db` is copied to the canonical path when needed. |
 | `DATA_DIR` | [RISK: MEDIUM] | string | `./data` | Root data storage path. |
 | `WORKSPACE_ROOT` | [RISK: MEDIUM] | string | (Dynamic) | Base sandboxing root path. Resolves to current directory or parent if in `server-rs` (code: [state/mod.rs:L412-421](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/server-rs/src/state/mod.rs#L412-L421)). |
 | `RESOURCE_ROOT` | [RISK: LOW] | string | `./resources` | Storage path for system instructions and graphics. |
@@ -175,7 +175,7 @@ These compile-time flags control which optional subsystems are included in the b
 
 | Flag | Risk | Description |
 |------|------|-------------|
-| `vector-memory` | [RISK: MEDIUM] | Compiles LanceDB + Apache Arrow for persistent semantic memory indexing. Stores vectors in `data/memory.lance/`. Disabled by default for simplified Windows installation. |
+| `vector-memory` | [RISK: MEDIUM] | Compiles LanceDB + Apache Arrow for persistent semantic memory indexing. Stores agent and mission vectors under `data/workspaces/<cluster-id>/`. Disabled by default (`default = []` in `server-rs/Cargo.toml`). |
 | `neural-audio` | [RISK: MEDIUM] | Integrates ONNX runtime (`ort`), Whisper STT, and audio utilities for real-time voice streaming. Disabled by default on legacy CPUs. |
 
 → *See [[Installation|§3]] for compilation commands.*

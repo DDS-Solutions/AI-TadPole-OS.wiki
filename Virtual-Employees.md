@@ -12,7 +12,7 @@ risk-tags:
 
 # 👥 Virtual Employees
 
-This page covers the creation and configuration of custom virtual employee profiles within Tadpole OS. Virtual employees are AI agents assigned to specific roles, departments, and projects.
+This page covers custom virtual-employee profile configuration for supported engine workflows. Plane 2 business-facing profiles are planned, not operational. The generic runner rejects only profiles whose stored `department` exactly matches `Plane 2: SMB-Digital-Twin` (case-insensitive); other labels do not activate the guard. Do not run business workflows with live data until company-scoped runtime controls exist; stop at synthetic preview.
 
 ---
 
@@ -126,7 +126,7 @@ Agents operate within a strict authority hierarchy (defined in [[Glossary#roleau
 
 Each agent operates within strict boundaries:
 
-- **Workspace Root**: The `workspace_root` field in [[Glossary#runcontext|RunContext]] defines the sandbox directory for file operations.
+- **Workspace Root**: The `env.workspace_root` field in [[Glossary#runcontext|RunContext]] defines the sandbox directory for file operations.
 - **Filesystem Adapter**: A zero-trust adapter (`FilesystemAdapter`) restricts path traversals to prevent escaping the sandbox.
 - **Allowed Files**: Optional whitelist constraints can limit which specific files an agent can access.
 - **Safe Mode**: When `safe_mode` is enabled, hazardous commands/actions require explicit user confirmation.

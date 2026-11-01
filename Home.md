@@ -2,7 +2,7 @@
 title: "Sovereign Intelligence Portal"
 tier: "1"
 status: "verified"
-version: "1.1.463"
+version: "1.1.464"
 last-verified: "2026-07-29"
 commit: "f123d424"
 network-badge: "none"
@@ -12,10 +12,16 @@ risk-tags: []
 # 🧠 Welcome to the Sovereign Intelligence Portal
 
 > [!IMPORTANT]
-> **100% Local-First / Zero Data Leaks.**
-> AI-Tadpole-OS is built on a local-first guarantee. All system indexes, agent reasoning states, credential vaults, and communication histories are processed and stored entirely on your local machine. No data is transmitted externally unless you explicitly configure and enable a cloud LLM provider.
+> **Local-first by default.**
+> Local data is processed on the configured node. When a cloud provider is configured, prompt data may be sent to that provider; local-first operation does not certify company isolation or eliminate data leakage risk.
 
-AI-Tadpole-OS is a secure, local-first LLM swarm engine tailored for Small & Medium Businesses (SMBs). This wiki serves as the authoritative, version-controlled guide for operating, configuring, and securing your local swarm node.
+AI-Tadpole-OS is a local-first LLM swarm engine. The **Dual-Plane Sovereign Hierarchy** (`IDENTITY.md v1.1.464`) describes the current engine and a planned business runtime; Plane 2 isolation is not implemented:
+1. **Plane 1 — Sovereign Codebase Lifecycle Engine (`Engine-Maintenance`)**: Recursively knows, operates, diagnoses, fixes, maintains, and improves the `AI-Tadpole-OS` codebase over time (`server-rs/`, `src/`, `execution/`, `ADG v2`, `parity_guard.py`, `Agent 99`).
+2. **Plane 2 — Company-Agnostic SMB AI Digital Twin (`SMB-Digital-Twin`, planned)**: Intended to calibrate founder voice, ingest SMB data, and manage company-scoped workspaces. Until runtime isolation is available, use synthetic data and stop at preview.
+
+The generic runner rejects only agents whose stored `department` exactly matches `Plane 2: SMB-Digital-Twin` (case-insensitive); other labels do not activate the guard.
+
+This wiki serves as the authoritative, version-controlled guide for operating, configuring, and securing your local swarm node.
 
 ---
 

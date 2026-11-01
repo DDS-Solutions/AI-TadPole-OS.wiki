@@ -172,7 +172,7 @@ The central nervous system for monitoring running processes and hardware loads:
 
 - **Operations Center**: Real-time agent status dashboard and engine health checks.
 - **Org Chart**: Visual graph of the command chain from [[Glossary#department-lead|Department Lead]] to sub-agents.
-- **Scheduled Jobs**: Manage recurring tasks (e.g., scraping weekly invoices, building weekly status updates).
+- **Scheduled Jobs**: Manage recurring tasks (e.g., scraping weekly invoices, building weekly status updates) with the visual Schedule Helper supporting recurring intervals and targeted calendar date/time expressions.
 
 → *See [[Approvals-&-Quotas|§1]] for oversight queue details.*
 → *See [[Cost-Monitoring|§2]] for security dashboard and cost quota details.*

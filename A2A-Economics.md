@@ -101,6 +101,14 @@ All financial transactions are persisted to the local database in the `transacti
 - **USD Burn telemetry**: Operators can monitor real-time transaction flows from the **Cost Monitoring** tab in the dashboard.
 - **Circuit Breakers**: If a sub-agent executes too many failing paid tasks, the router flags it as degraded, preventing further financial drain.
 
+---
+
+## 6. Web3 Settlement: Simulation (Current) vs. Live On-Chain (Roadmap `A2E-02`)
+
+Tadpole OS supports two distinct Web3 operational profiles:
+- **Simulation Mode (Active / Default)**: Operates via `L3HybridAdapter` with simulated tx receipts (`0xsim_<uuid>`). Off-chain transactions achieve microsecond execution speeds with zero mainnet gas costs. Unconfigured live RPC requests automatically fail closed.
+- **Live On-Chain Settlement (Planned `A2E-02`)**: Production bridge connecting local 2PC transactions to EVM smart contracts (`A2AEscrowVault.sol`), featuring EIP-1559 gas fee estimation, automated raw transaction signing via local HSM or Cloud KMS, and an inbound deposit event listener. Full specifications are detailed in `.agent/skills/a2a-protocol/references/a2a_web3_vault_and_capabilities.md`.
+
 [//]: # (wiki-page: Administration/A2A-Economics)
 
 

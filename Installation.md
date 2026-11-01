@@ -22,7 +22,7 @@ This page covers the installation and compilation of Tadpole OS on a local offic
 
 | Component | Minimum | Recommended |
 |-----------|---------|-------------|
-| **OS** | Windows 10+ / Ubuntu 22.04+ / macOS 13+ | Windows 11 / Ubuntu 24.04 |
+| **OS** | Windows 10+ / Ubuntu 22.04+ / macOS 11.0 (Big Sur)+ | Windows 11 / Ubuntu 24.04 / macOS 13+ |
 | **RAM** | 8 GB | 16 GB+ |
 | **CPU** | 4 cores | 8+ cores |
 | **GPU (optional)** | — | NVIDIA with 8+ GB VRAM (for local LLMs) |
@@ -82,7 +82,7 @@ cargo build --release --features vector-memory
 ```
 
 > [!NOTE]
-> The `vector-memory` [RISK: MEDIUM] feature compiles LanceDB and Apache Arrow libraries. Vectors are stored locally in `data/memory.lance/`. Disabled by default for simplified installation on Windows office nodes.
+> The optional `vector-memory` feature compiles LanceDB and Apache Arrow libraries. Agent and mission vectors are stored under `data/workspaces/<cluster-id>/`; the feature is disabled by default (`default = []` in `server-rs/Cargo.toml`).
 
 ### 3.3 Build with Neural Audio (Voice Features)
 
@@ -170,10 +170,55 @@ OLLAMA_HOST=http://localhost:11434
 
 ---
 
-**Complete Lexicon**: For the authoritative technical breakdown, see the main repository [`GLOSSARY.md`](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/docs/GLOSSARY.md). Every `[[Glossary#term|term]]` link on this page resolves to an entry there.
+## 7. macOS Universal Desktop Installation
 
-<!-- Last verified against commit b1c347b1 on 2026-06-11 -->
-[//]: # (wiki-page: Installation)
+The macOS release is a Universal 2 Mach-O `.dmg` that runs natively on both **Apple Silicon (M1–M4)** and **Intel x86_64** Macs — no Rosetta translation required.
 
+### 7.1 Install from GitHub Release (Recommended)
+
+1. Download `AI-Tadpole-OS_X.Y.Z_universal.dmg` from [GitHub Releases](https://github.com/DDS-Solutions/AI-TadPole-OS/releases/latest).
+2. Open the `.dmg` and drag `AI-Tadpole-OS.app` to `/Applications`.
+3. On first launch, right-click → **Open** (or clear quarantine flag):
+   ```bash
+   xattr -cr /Applications/AI-Tadpole-OS.app
+   ```
+4. The engine starts automatically. Open the dashboard in your browser at `http://127.0.0.1:8000` or use the embedded WKWebView.
+
+### 7.2 macOS Data Directory
+
+On macOS, all writable runtime state is stored outside the read-only `.app` bundle:
+
+| File | Path |
+|------|------|
+| Database | `~/Library/Application Support/com.tadpole.os/tadpole.db` |
+| Neural Token | `~/Library/Application Support/com.tadpole.os/.neural_token` |
+| Runtime Log | `~/Library/Application Support/com.tadpole.os/sidecar_runtime.log` |
+| Process Lock | `~/Library/Application Support/com.tadpole.os/.app.pid` |
+
+To override the data directory for a source-built bundle, use an absolute path before launching its executable (the default main executable is `tadpole-os`):
+```bash
+TADPOLE_DATA_DIR="/your/custom/path" /Applications/AI-Tadpole-OS.app/Contents/MacOS/tadpole-os
+```
+
+Directory creation or permission failures stop startup. A missing `HOME` requires an explicit override; the shell does not fall back to the app bundle. See the [deployment guide](../../DEPLOYMENT_GUIDE.md#build-macos-universal-bundle-dmg) for artifact checks and native validation requirements.
+
+### 7.3 Build macOS Universal from Source
+
+**[Command] Install Rust Targets**
+```bash
+rustup target add aarch64-apple-darwin x86_64-apple-darwin
+```
+
+**[Command] Build Universal DMG**
+```bash
+npm run tauri:build:macos
+```
+
+Artifacts land at: `src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg`
+
+> [!NOTE]
+> macOS minimum deployment target is **macOS 11.0 (Big Sur)**, supporting Apple Silicon (M1–M4) natively and Intel Macs.
+
+---
 
 [//]: # (Metadata: [wiki-admin])

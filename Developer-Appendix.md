@@ -11,7 +11,7 @@ risk-tags: ["RISK: MEDIUM"]
 
 # 🛠️ Developer Appendix
 
-This appendix is for **core developers and contributors** working on the Tadpole OS codebase. It provides an overview of the architecture, extension points, and testing infrastructure.
+This appendix is for **core developers and contributors** working on the Tadpole OS codebase (**Plane 1: Codebase Self-Governance** under the target hierarchy in `directives/IDENTITY.md`). It covers architecture, extension points, testing infrastructure, and the current `FR-11` status: the generic runner has an exact department-marker rejection gate, while company-scoped Plane 2 authorization and storage remain pending.
 
 > [!NOTE]
 > This page is a summary reference. For the full architectural specification, see [`ARCHITECTURE.md`](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/docs/ARCHITECTURE.md) in the main repository.
