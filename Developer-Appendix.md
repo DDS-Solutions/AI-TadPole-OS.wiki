@@ -2,9 +2,9 @@
 title: "Developer Appendix"
 tier: "dev"
 status: "verified"
-version: "1.2.0"
-last-verified: "2026-06-17"
-commit: "b1c347b1"
+version: "1.1.464"
+last-verified: "2026-11-02"
+commit: "019bd2ef"
 network-badge: "none"
 risk-tags: ["RISK: MEDIUM"]
 ---
@@ -31,16 +31,19 @@ Tadpole OS follows a **4-Pillar** architecture:
 
 ### 1.1 State Architecture (`AppState`)
 
-The [[Glossary#appstate|AppState]] struct is the central coordination hub, containing five sub-hubs:
+The [[Glossary#appstate|AppState]] struct (`server-rs/src/state/mod.rs`) is the central coordination hub, containing five sub-hubs and global session context:
 
 ```
 AppState
-├── comms: CommunicationHub     (real-time events, oversight, WebSocket)
-├── governance: GovernanceHub   (limits, policies, privacy mode)
-├── registry: RegistryHub      (agents, providers, skills, MCP)
-├── security: SecurityHub      (audit, budget, shell scanner)
-├── resources: ResourceHub     (DB pool, HTTP client, audio, graphs)
-└── base_dir: PathBuf          (root data directory)
+├── comms: Arc<CommunicationHub>         (real-time events, oversight, WebSocket)
+├── governance: Arc<GovernanceHub>       (limits, policies, privacy mode)
+├── registry: Arc<RegistryHub>           (agents, providers, skills, MCP)
+├── security: Arc<SecurityHub>           (audit, budget, shell scanner)
+├── resources: Arc<ResourceHub>          (DB pool, HTTP client, audio, graphs)
+├── mirror_mode: bool                    (read from environment / runtime flag)
+├── drift_alerts: Arc<DashMap<String, Value>> (active drift observed in mirror mode)
+├── session_id: String                   (unique boot session correlation UUID)
+└── base_dir: PathBuf                    (root workspace & data directory)
 ```
 
 ---
@@ -52,186 +55,213 @@ AppState
 ```
 server-rs/
 ├── src/
-│   ├── router.rs          # Axum route definitions (Gateway Pillar)
-│   ├── state/             # AppState and Hub definitions
-│   │   └── hubs/          # comms.rs, gov.rs, reg.rs, res.rs
-│   ├── routes/            # HTTP handler implementations
-│   ├── agent/             # AgentRunner, provider integrations
-│   │   ├── runner/        # Core execution loop & swarm orchestration
-│   │   │   ├── a2a_ledger.rs   # Agent payment ledger
-│   │   │   ├── a2a_mailbox.rs  # Agent communication mailboxes
+│   ├── router.rs          # Axum route definitions (Gateway Pillar, 140+ endpoints)
+│   ├── state/             # AppState and Hub definitions (hubs/, init/, mock.rs)
+│   ├── routes/            # HTTP & WebSocket handler implementations
+│   │   ├── business.rs    # Mock SMB Digital Twin endpoints
+│   │   ├── missions.rs    # Mission Flight Recorder & Run History
+│   │   └── ...
+│   ├── agent/             # Core agent execution & swarm orchestration
+│   │   ├── runner/        # Execution loop, tool dispatcher, prompt synthesis
+│   │   │   ├── a2a_ledger.rs   # Agent payment ledger (SQLite transaction_ledger)
+│   │   │   ├── a2a_mailbox.rs  # Inter-agent communication mailboxes
 │   │   │   ├── a2a_router.rs   # Financial router for agent requests
 │   │   │   ├── conductor.rs    # DAG plan generator & topological scheduler
-│   │   │   └── mod.rs
-│   │   ├── anthropic.rs   # Anthropic provider
+│   │   │   └── tools/          # Tool dispatching & filesystem sandboxes
+│   │   ├── business/      # Mock SMB Digital Twin service, connectors & SOPs
+│   │   ├── continuity/    # Workflow job scheduler & step executor
+│   │   ├── mcp/           # Native Model Context Protocol (MCP) host
+│   │   ├── capability_map.rs # Swarm tiered capability recruitment index
+│   │   ├── mission.rs     # Swarm mission lifecycle & conductor state
+│   │   ├── blackboard.rs  # Shared blackboard multi-agent coordination
+│   │   ├── anthropic.rs   # Anthropic Claude provider
 │   │   ├── gemini.rs      # Google Gemini provider
-│   │   └── groq.rs        # Groq provider
-│   ├── security/          # Audit trails, budget guards
-│   └── telemetry/         # OTel tracing, pulse types
-├── data/                  # Runtime data (skills, workflows, DB)
-└── migrations/            # SQL migration files
+│   │   ├── groq.rs        # Groq LPU provider
+│   │   └── openai.rs      # OpenAI & local Ollama / Gemma 4 / Qwen provider
+│   ├── security/          # Audit trails, Merkle trees, budget guards
+│   └── telemetry/         # OpenTelemetry tracing, pulse types, binary codecs
+├── data/                  # Runtime templates, skills, and local DBs
+└── migrations/            # SQLx migration scripts
 ```
 
 ### 2.2 Route Registration
 
-All routes are nested under `/v1` in `create_router()`. The Parity Guard validates that every `/v1` route has a corresponding entry in `docs/openapi.yaml`.
+All routes are nested under `/v1` in `create_router()`. The Parity Guard (`execution/parity_guard.py`) validates that every `/v1` route in `router.rs` has a corresponding documented entry in `docs/openapi.yaml` and `docs/API_REFERENCE.md`.
 
 ### 2.3 Error Handling
 
-The engine uses RFC 9457 compliant [[Glossary#problemdetails|ProblemDetails]] for all API error responses, with unified error types via [[Glossary#apperror|AppError]].
+The engine uses RFC 9457 compliant [[Glossary#problemdetails|ProblemDetails]] for all API error responses, with unified error types via [[Glossary#apperror|AppError]] mapped in `docs/ERROR_REGISTRY.json`.
 
 ---
 
-## 3. Frontend (React / Vite)
+## 3. Frontend (React / Vite / Tailwind)
 
 ### 3.1 Key Hooks & Stores
 
-| Hook/Store | Purpose |
-|-----------|---------|
-| `useEngineStatus` | Real-time engine connection status |
-| `use_vault_store` | Client-side credential vault management |
-| `useLayoutNavigation` | Tab navigation and keyboard shortcuts |
+| Hook/Store | Location | Purpose |
+|-----------|----------|---------|
+| `useEngineStatus` | `src/hooks/use_engine_status.ts` | Real-time engine health, ping, and connection status |
+| `use_vault_store` | `src/stores/vault_store.ts` | Client-side credential vault & PBKDF2 key derivation |
+| `use_workspace_store` | `src/stores/workspace_store.ts` | Workspace clustering, sandboxes, and CAS snapshot retention |
+| `use_agent_store` | `src/stores/agent_store.ts` | Agent definitions, active mission runs, and prompt tuning |
+| `use_department_store` | `src/stores/department_store.ts` | Swarm department hierarchies & `FR-11` permission boundaries |
+| `use_security_store` | `src/stores/security_store.ts` | Zero-Trust policy enforcement, kill-switches, and audit log |
+| `use_trace_store` | `src/stores/trace_store.ts` | Mission Flight Recorder waterfall traces & pulse telemetry |
+| `useLayoutNavigation` | `src/hooks/useLayoutNavigation.ts` | Multi-tab navigation and global keyboard shortcuts |
 
 ### 3.2 Build Configuration
 
-- **Framework**: Vite + React
-- **Config**: `vite.config.ts` in project root
+- **Framework**: Vite + React 19 + TypeScript
+- **Styling**: Tailwind CSS with canonical glassmorphic theme tokens
 - **Dev Server**: `npm run dev` → `http://localhost:5173`
+- **Desktop Bundle**: Tauri v2 desktop shell (`src-tauri/`)
 
 ---
 
 ## 4. Extension Points
 
-### 4.1 Custom Skills
+### 4.1 Agent Skills & Open Standards
 
-Create a JSON manifest in `data/skills/` with the following structure:
+Skills follow the **`agentskills.io`** open specification:
+- **Location**: `.agent/skills/<skill-name>/SKILL.md` (progressive disclosure: L1 YAML frontmatter, L2 instructions, L3 references).
+- **Execution**: Deterministic scripts live in `execution/` or `scripts/`.
+- Manifest definitions in `data/skills/` are validated against their script targets by [[Parity-Guard|Parity Guard]].
 
-```json
-{
-  "name": "my-custom-skill",
-  "description": "Description of the skill",
-  "execution_command": "python execution/my_script.py"
-}
-```
+### 4.2 Model Context Protocol (MCP) Integration
 
-The [[Parity-Guard|Parity Guard]] validates that the referenced execution script exists.
-
-### 4.2 MCP Integration
-
-The engine hosts a Model Context Protocol (MCP) server for external tool aggregation via `RegistryHub::mcp_host`.
+The engine hosts an MCP client and server (`server-rs/src/agent/mcp/`) for external tool aggregation via `RegistryHub::mcp_host`.
 
 ### 4.3 Lifecycle Hooks
 
-Pre/post tool execution hooks are managed by `RegistryHub::hooks` (`HooksManager`).
+Pre/post tool execution hooks are managed by `RegistryHub::hooks` (`HooksManager`), supporting audit inspection, parameter validation, and conditional approvals.
 
-### 4.4 Provider SDK
+### 4.4 Provider SDK & Multi-Model Slots
 
-Developers can implement the `LlmProvider` trait defined in [`provider_trait.rs`](../../server-rs/src/agent/provider_trait.rs) to integrate new LLM backends (e.g. Anthropic, Gemini, OpenAI). The new provider must be registered in [`provider/mod.rs`](../../server-rs/src/agent/runner/provider/mod.rs).
+Developers can implement the `LlmProvider` trait defined in [`provider_trait.rs`](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/server-rs/src/agent/provider_trait.rs) to integrate new LLM backends (Anthropic, Gemini, OpenAI, Groq, Ollama, local Gemma 4 / Qwen 2.5). Register new providers in `server-rs/src/agent/runner/provider/mod.rs`.
 
 ### 4.5 Custom Tool Adapters
 
-Custom tools run through the central dispatch system in [`dispatcher.rs`](../../server-rs/src/agent/runner/tools/dispatcher.rs). New static or dynamic tools can be mapped here.
+Custom tools run through the central dispatch system in `server-rs/src/agent/runner/tools/dispatcher.rs`. Tools enforce workspace sandboxing and input validation before execution.
 
-### 4.6 Workflow Engine Extensions
+### 4.6 Workflow Engine Extensions (Continuity)
 
-The long-running workflow scheduling engine, Continuity, executes asynchronous tasks. Extensions to scheduling logic can be made in the Continuity scheduler [`scheduler.rs`](../../server-rs/src/agent/continuity/scheduler.rs) and the executor [`executor.rs`](../../server-rs/src/agent/continuity/executor.rs).
+The long-running workflow scheduling engine, Continuity, executes asynchronous tasks. Extensions to scheduling logic can be made in the Continuity scheduler (`server-rs/src/agent/continuity/scheduler.rs`) and step executor (`server-rs/src/agent/continuity/executor.rs`).
 
-### 4.7 Authentication Plugins `[UI-MISSING]`
+### 4.7 Mock SMB Digital Twin Practice Workspaces
 
-Future extensions for multi-tenant and OAuth-based authentication will hook into the Axum request lifecycle. Currently restricted to local single-tenant vault authentication.
+Developers can extend isolated business practice simulations:
+- **Company Profiles**: Register JSON specifications under `starter_kits/mock_smb/companies/` (e.g. `Mock-1-Product.json`, `Mock-2-Service.json`).
+- **SOP Procedures**: Define customer enquiry workflows under `starter_kits/mock_smb/sops/`.
+- **Connector Handlers**: Extend service logic in `server-rs/src/agent/business/`.
 
-### 4.8 Vault & Crypto Extensions
+### 4.8 Client-Side Cryptography
 
-Client-side cryptography (key derivation and encryption) is offloaded to a Web Worker in [`crypto.worker.ts`](../../src/workers/crypto.worker.ts). Custom encryption formats or key-stretching parameters can be configured there.
+Client-side cryptography (PBKDF2 key stretching and AES-256-GCM encryption) is offloaded to a dedicated Web Worker in `src/workers/crypto.worker.ts`.
 
-### 4.9 Agent-to-Agent (A2A) Payments & Mailboxes
+### 4.9 Agent-to-Agent (A2A) Protocol & Settlement
 
-Tadpole OS enables agents to pay peer agents for invoking sub-tasks. Developers can extend payment behaviors by working with:
+Tadpole OS enables agents to pay peer agents for invoking sub-tasks:
 - **`A2aLedger`**: Interacts with the local SQLite `transaction_ledger` database to create, commit, or roll back pending allocations.
 - **`A2aMailbox`**: Standardized buffer for inter-agent messages and payment challenges.
 - **`A2aRouter`**: Coordinates the routing of requests to target agent providers and handles payment gateway mappings.
-
-For transaction safety, developers should wrap payments in the Two-Phase Commit (2PC) pattern (`Prepare` $\rightarrow$ `Commit` / `Rollback`) to ensure zero balance leakage on failure.
+- **Two-Phase Commit (2PC)**: Wraps payment transactions in `Prepare` $\rightarrow$ `Commit` / `Rollback` to ensure zero financial leakage on task failure.
 
 ---
 
-## 5. Testing
+## 5. Testing & Verification
 
-### 5.1 Running Tests
+### 5.1 Verification Commands
 
 ```powershell
-# Frontend tests
+# Active Documentation Guard (ADG v2) integrity verification
+npm run adg:verify
+
+# Machine-maintained witness test suite
+npm run test:witness
+
+# Executable safety and security invariants
+npx vitest run tests/invariants/
+
+# Product and target version parity check
+node scripts/bump_version.cjs --check
+
+# Documentation parity & link guard (drift detection)
+python execution/parity_guard.py
+
+# Frontend unit and component tests
 npm test
 
-# Backend tests
-cd server-rs
-cargo test
+# Backend Rust test suite
+cd server-rs; cargo test
 
-# Parity Guard (drift detection)
-python execution/parity_guard.py .
-
-# End-to-end (Playwright)
-npx playwright test
+# Cargo formatting check
+cargo fmt --manifest-path server-rs/Cargo.toml --check
 ```
 
 ### 5.2 Null Provider Mode
 
-For CI/testing without real LLM calls:
+For deterministic CI and offline testing without live LLM calls:
 
 ```
 TADPOLE_NULL_PROVIDERS=true
 ```
 
-This routes all LLM calls through a `NullProvider` that returns mock responses.
+This routes all LLM calls through a `NullProvider` returning structured mock responses.
 
 ---
 
 ## 6. Contributing
 
-- See [`CONTRIBUTING.md`](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/CONTRIBUTING.md) for contribution guidelines.
-- See [`DEVELOPMENT.md`](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/DEVELOPMENT.md) for development setup details.
-- See [`CODE_OF_CONDUCT.md`](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/CODE_OF_CONDUCT.md) for community standards.
+- See [`CONTRIBUTING.md`](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/CONTRIBUTING.md) for contribution guidelines.
+- See [`DEVELOPMENT.md`](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/DEVELOPMENT.md) for development setup details.
+- See [`CODE_OF_CONDUCT.md`](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/CODE_OF_CONDUCT.md) for community standards.
 
 ---
 
 ## 7. Symbol Graph Intelligence
 
-For non-trivial code changes, use the scriptable symbol graph to inspect blast radius:
+For non-trivial code changes, use the scriptable Tree-sitter symbol graph to inspect blast radius before refactoring:
 
 ```powershell
+# Pre-refactor blast radius check
+npm run graph:blast:guard -- --path server-rs/src/routes/missions.rs
+
+# Lookup symbol callers and callees
 npm run graph:lookup -- --name SymbolName
-npm run graph:file -- --path src/pages/Neural_Map.tsx
-npm run graph:blast -- --path server-rs/src/routes/intelligence.rs --name get_blast_radius
+
+# Analyze all symbols within a specific file
+npm run graph:file -- --path src/pages/Missions.tsx
+
+# Export symbol connectivity graph
 npm run graph:export
+
+# Generate scoped audit context
+npm run graph:audit
 ```
 
 To enforce documentation parity and auto-fix drifted docstring symbols:
 
 ```powershell
 # Validate all files (warn-only)
-cargo run --bin graph_query -- validate
+cargo run --manifest-path server-rs/Cargo.toml --bin graph_query -- validate
 
 # Validate only git-modified files (fast pre-commit)
-cargo run --bin graph_query -- validate --diff
+cargo run --manifest-path server-rs/Cargo.toml --bin graph_query -- validate --diff
 
 # Auto-fix drifted symbol names via Jaro-Winkler similarity
-cargo run --bin graph_query -- validate --fix
+cargo run --manifest-path server-rs/Cargo.toml --bin graph_query -- validate --fix
 
 # Strict mode: exit code 1 on any failure (CI gate)
-cargo run --bin graph_query -- validate --strict
-
-# Export blast radius as Mermaid or interactive HTML
-cargo run --bin graph_query -- blast --name SymbolName --format mermaid
-cargo run --bin graph_query -- blast --name SymbolName --format html
+cargo run --manifest-path server-rs/Cargo.toml --bin graph_query -- validate --strict
 ```
 
-See [`CLI_TOOLS.md`](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/docs/CLI_TOOLS.md#graph-intelligence-cli-graph_query) for the full subcommand reference.
+See [`CLI_TOOLS.md`](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/docs/CLI_TOOLS.md#graph-intelligence-cli-graph_query) for the full subcommand reference.
 
 ---
 
-**Complete Lexicon**: For the authoritative technical breakdown, see the main repository [`GLOSSARY.md`](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/docs/GLOSSARY.md). Every `[[Glossary#term|term]]` link on this page resolves to an entry there.
+**Complete Lexicon**: For the authoritative technical breakdown, see the main repository [`GLOSSARY.md`](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/docs/GLOSSARY.md). Every `[[Glossary#term|term]]` link on this page resolves to an entry there.
 
-<!-- Last verified against commit d549a5a8 on 2026-07-11 -->
+<!-- Last verified against commit 019bd2ef on 2026-11-02 -->
 [//]: # (wiki-page: Developer-Appendix)
 
 
