@@ -10,7 +10,7 @@ This catalog is updated automatically to prevent navigation drift. Grouped by op
 - **[[Getting-Started]]** — ☁️ REQUIRES NETWORK
 - **[[Index]]** — This section is for business operators and team managers who direct virtual employees, manage active projects, and coordinate daily operations with...
 - **[[Projects-&-Missions]]** — This page documents how to create, manage, and monitor projects (missions) within your Tadpole OS local node. Each project represents a scoped busi...
-- **[[Home]]** — AI-Tadpole-OS is a secure, local-first LLM swarm engine tailored for Small & Medium Businesses (SMBs). This wiki serves as the authoritative, versi...
+- **[[Home]]** — AI-Tadpole-OS is a local-first LLM swarm engine. The Dual-Plane Sovereign Hierarchy (IDENTITY.md v1.1.464) describes the current engine and a plann...
 
 ## ⚙️ Tier 2: Systems Administration
 - **[[Index]]** — ⚡ OPTIONAL NETWORK
@@ -20,22 +20,22 @@ This catalog is updated automatically to prevent navigation drift. Grouped by op
 - **[[LLM-Providers]]** — ☁️ REQUIRES NETWORK
 - **[[RAG-&-Memory]]** — This page covers the local data intelligence layer that synchronizes your office files and databases with the agent's memory store. All indexing an...
 - **[[Updates-&-Backups]]** — This page covers backup strategies, hardware recovery, and maintenance procedures for your Tadpole OS local node.
-- **[[Virtual-Employees]]** — This page covers the creation and configuration of custom virtual employee profiles within Tadpole OS. Virtual employees are AI agents assigned to ...
+- **[[Virtual-Employees]]** — This page covers custom virtual-employee profile configuration for supported engine workflows. Plane 2 business-facing profiles are planned, not op...
 
 ## 🔒 Tier 3: Security & Observability
-- **[[Approvals-&-Quotas]]** — All action oversight, budget caps, and system verification checks operate locally under your node boundaries.
-- **[[Cost-Monitoring]]** — This page documents the cost-accounting dashboard for monitoring API expenses, token consumption, and query latency across all LLM providers.
-- **[[Kill-Switches]]** — These controls are reachable in ≤ 2 clicks from the Sidebar (Tier 3 → Kill-Switches).
-- **[[Network-Boundaries]]** — ☁️ REQUIRES NETWORK
+- **[[Approvals-&-Quotas]]** `[reviewed]` — The engine stores oversight and quota state locally, while configured model providers and external tools may still receive requests over the networ...
+- **[[Cost-Monitoring]]** `[reviewed]` — This page documents the cost-accounting dashboard for monitoring API expenses, token consumption, and query latency across all LLM providers.
+- **[[Kill-Switches]]** `[reviewed]` — These controls are reachable in ≤ 2 clicks from the Sidebar (Tier 3 → Kill-Switches).
+- **[[Network-Boundaries]]** `[reviewed]` — ☁️ REQUIRES NETWORK
 - **[[Parity-Guard]]** — The parityguard.py script serves as the codebase's canonical drift detector, ensuring documentation, Rust routes, environmental variables, and skil...
 - **[[Index]]** — ⚡ OPTIONAL NETWORK
-- **[[Vault-&-Credentials]]** — ☁️ REQUIRES NETWORK
+- **[[Vault-&-Credentials]]** `[reviewed]` — ☁️ REQUIRES NETWORK
 
 ## 🛠️ General Documentation & Appendix
-- **[[Developer-Appendix]]** — This appendix is for core developers and contributors working on the Tadpole OS codebase. It provides an overview of the architecture, extension po...
+- **[[Developer-Appendix]]** — This appendix is for core developers and contributors working on the Tadpole OS codebase (Plane 1: Codebase Self-Governance under the target hierar...
 - **[[Glossary]]** — ---
 
 ---
-*Last Updated: 2026-07-29 10:28:32 | [Home]([[Home]]) | [Main Repo](https://github.com/DDS-Solutions/AI-TadPole-OS)*
+*Last Updated: 2026-11-02 08:39:49 | [Home]([[Home]]) | [Main Repo](https://github.com/DDS-Solutions/AI-TadPole-OS)*
 
 [//]: # (Metadata: [wiki_index])

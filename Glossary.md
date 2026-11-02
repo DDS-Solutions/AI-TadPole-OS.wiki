@@ -2,9 +2,9 @@
 title: "Glossary"
 tier: "reference"
 status: "verified"
-version: "1.3.0"
-last-verified: "2026-07-15"
-commit: "b1c347b1"
+version: "1.1.464"
+last-verified: "2026-11-02"
+commit: "3eef5c2d"
 network-badge: "none"
 risk-tags: []
 ---
@@ -50,7 +50,8 @@ Parameters:
 - resources (`Arc<ResourceHub>`): Definition: Manages shared system resources including database pools and HTTP clients.
 - base_dir (PathBuf): Definition: The root directory for persistent data and workspace sandboxes.
 - mirror_mode (`bool`): Definition: When true, the engine operates in mirror/read-only mode, preventing state mutations.
-- drift_alerts (`Arc<DashMap<String, String>>`): Definition: Live registry of active architectural drift alerts keyed by subsystem name.
+- drift_alerts (`Arc<DashMap<String, serde_json::Value>>`): Definition: Live registry of active architectural drift alerts keyed by subsystem name.
+- session_id (`String`): Definition: Unique session ID generated at boot, used to correlate engine:boot and engine:shutdown events.
 Return Value: N/A
 Side Effects: N/A
 Failure Conditions: N/A

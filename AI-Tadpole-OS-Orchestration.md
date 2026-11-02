@@ -2,9 +2,9 @@
 title: "AI-Tadpole-OS Swarm Orchestration Guide"
 tier: "1"
 status: "verified"
-version: "1.2.4"
-last-verified: "2026-06-23"
-commit: "b1c347b1"
+version: "1.1.464"
+last-verified: "2026-11-02"
+commit: "3eef5c2d"
 network-badge: "none"
 risk-tags: ["RISK: MEDIUM"]
 ---

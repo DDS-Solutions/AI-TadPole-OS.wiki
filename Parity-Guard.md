@@ -2,9 +2,9 @@
 title: "Parity Guard"
 tier: "3"
 status: "verified"
-version: "1.2.0"
-last-verified: "2026-06-17"
-commit: "b1c347b1"
+version: "1.1.464"
+last-verified: "2026-11-02"
+commit: "3eef5c2d"
 network-badge: "none"
 risk-tags:
   - "RISK: SAFE"
@@ -139,7 +139,7 @@ If Parity Guard flags a symbol as **orphan** (present in docs but not in code, o
 
 **Complete Lexicon**: For the authoritative technical breakdown, see the main repository [`GLOSSARY.md`](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/docs/GLOSSARY.md). Every `[[Glossary#term|term]]` link on this page resolves to an entry there.
 
-<!-- Last verified against commit b1c347b1 on 2026-06-11 -->
+<!-- Last verified against commit 3eef5c2d on 2026-11-02 -->
 [//]: # (wiki-page: Parity-Guard)
 
 

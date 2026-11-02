@@ -2,12 +2,13 @@
 title: "Vault & Credentials"
 tier: "3"
 status: "reviewed"
-version: "1.2.0"
-last-verified: "2026-10-30"
+version: "1.1.464"
+last-verified: "2026-11-02"
 network-badge: "required"
 risk-tags:
   - "RISK: HIGH"
   - "RISK: DESTRUCTIVE"
+commit: "3eef5c2d"
 ---
 
 # 🔐 Vault & Credentials
@@ -153,7 +154,7 @@ The `TADPOLE_ALLOW_LOCAL_HTTP` [RISK: HIGH] env var can bypass this check for de
 
 **Complete Lexicon**: For the authoritative technical breakdown, see the main repository [`GLOSSARY.md`](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/docs/GLOSSARY.md). Every `[[Glossary#term|term]]` link on this page resolves to an entry there.
 
-<!-- Last verified against commit b1c347b1 on 2026-06-11 -->
+<!-- Last verified against commit 3eef5c2d on 2026-11-02 -->
 [//]: # (wiki-page: Vault-&-Credentials)
 
 

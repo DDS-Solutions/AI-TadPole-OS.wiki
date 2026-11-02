@@ -2,11 +2,12 @@
 title: "Cost Monitoring"
 tier: "3"
 status: "reviewed"
-version: "1.2.0"
-last-verified: "2026-10-30"
+version: "1.1.464"
+last-verified: "2026-11-02"
 network-badge: "none"
 risk-tags:
   - "RISK: MEDIUM"
+commit: "3eef5c2d"
 ---
 
 # 💰 Cost Monitoring
@@ -142,7 +143,7 @@ The engine tracks tokens globally via `GovernanceHub::tpm_accumulator` ([gov.rs:
 
 **Complete Lexicon**: For the authoritative technical breakdown, see the main repository [`GLOSSARY.md`](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/docs/GLOSSARY.md). Every `[[Glossary#term|term]]` link on this page resolves to an entry there.
 
-<!-- Last verified against commit b1c347b1 on 2026-06-11 -->
+<!-- Last verified against commit 3eef5c2d on 2026-11-02 -->
 [//]: # (wiki-page: Cost-Monitoring)
 
 

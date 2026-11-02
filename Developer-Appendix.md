@@ -4,7 +4,7 @@ tier: "dev"
 status: "verified"
 version: "1.1.464"
 last-verified: "2026-11-02"
-commit: "019bd2ef"
+commit: "3eef5c2d"
 network-badge: "none"
 risk-tags: ["RISK: MEDIUM"]
 ---
@@ -261,7 +261,7 @@ See [`CLI_TOOLS.md`](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/do
 
 **Complete Lexicon**: For the authoritative technical breakdown, see the main repository [`GLOSSARY.md`](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/docs/GLOSSARY.md). Every `[[Glossary#term|term]]` link on this page resolves to an entry there.
 
-<!-- Last verified against commit 019bd2ef on 2026-11-02 -->
+<!-- Last verified against commit 3eef5c2d on 2026-11-02 -->
 [//]: # (wiki-page: Developer-Appendix)
 
 

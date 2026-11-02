@@ -2,9 +2,9 @@
 title: "Installation"
 tier: "2"
 status: "verified"
-version: "1.2.0"
-last-verified: "2026-06-17"
-commit: "b1c347b1"
+version: "1.1.464"
+last-verified: "2026-11-02"
+commit: "3eef5c2d"
 network-badge: "required"
 risk-tags:
   - "RISK: MEDIUM"
