@@ -81,10 +81,24 @@ The Oversight Queue displays actions that require explicit confirmation before e
   - *Keyboard shortcut*: None.
   - *Missing in build*: Yes (planned control, missing in current build).
 
-- **[Selector] Filter by Agent**
-  - *Default state*: `""` (Empty filter).
+- **[Selector] Segmented Decision Filter**
+  - *Default state*: `All`.
   - *Visible location*: Top toolbar of Action Ledger panel on the Oversight page.
-  - *Observable side effect*: Filters historical decision ledger items to display only those involving the specified Agent ID.
+  - *Observable side effect*: Filters ledger entries between `All`, `HITL` (Human-In-The-Loop manual decisions), and `Auto` (system auto-approved actions based on policy).
+  - *Keyboard shortcut*: None.
+  - *Missing in build*: Always present.
+
+- **[Selector] Filter by Cluster & Agent**
+  - *Default state*: Empty filters (`""`).
+  - *Visible location*: Top toolbar of Action Ledger panel on the Oversight page.
+  - *Observable side effect*: Filters historical decision ledger items to display only those involving the specified Cluster ID or Agent ID.
+  - *Keyboard shortcut*: None.
+  - *Missing in build*: Always present.
+
+- **[Cell] Portaled Parameter Popover (`Params_Cell`)**
+  - *Default state*: Truncated preview text.
+  - *Visible location*: Parameters column of the Action Ledger table.
+  - *Observable side effect*: Hovering reveals a structured payload tooltip; clicking pins the JSON popover open with syntax formatting and copy-to-clipboard functionality, rendered via a React portal to prevent table clipping.
   - *Keyboard shortcut*: None.
   - *Missing in build*: Always present.
 

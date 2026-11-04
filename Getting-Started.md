@@ -15,7 +15,7 @@ risk-tags:
 
 ☁️ REQUIRES NETWORK
 
-This guide walks you through booting your Tadpole OS local node, accessing the dashboard for the first time, and running your first virtual employee project.
+This guide walks you through booting your AI-Tadpole-OS local node, accessing the dashboard for the first time, and running your first virtual employee project.
 
 > [!TIP]
 > **Skip the build step**: Download the pre-built native desktop bundle from [GitHub Releases](https://github.com/DDS-Solutions/AI-TadPole-OS/releases/latest) for instant launch on Windows, macOS, or Linux — no Rust or Node.js install required.

@@ -12,7 +12,7 @@ risk-tags:
 
 # 📅 Daily Workflows
 
-This page provides step-by-step, real-world workflow examples tailored for Small & Medium Business (SMB) operations. Each workflow demonstrates how to use Tadpole OS to complete a common office task.
+This page provides step-by-step, real-world workflow examples tailored for Small & Medium Business (SMB) operations. Each workflow demonstrates how to use AI-Tadpole-OS to complete a common office task.
 
 ---
 

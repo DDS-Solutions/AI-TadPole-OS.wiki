@@ -64,6 +64,11 @@ Clear project scoping ensures virtual teams execute tasks quickly and stay withi
   - *Keyboard shortcut*: None.
   - *Missing in build*: Always present.
 
+### 1.1 Modular Setup Drawer & Project Cards
+
+- **Modular Project Creation Drawer (`Cluster_Create_Drawer`)**: Encapsulates project creation modal state, name validation, goal textarea, agent assignment selectors, and submission handling, isolated from the sidebar list.
+- **Independent Cluster Cards (`Cluster_Card`)**: Each cluster/project card manages its own debounced budget slider and inputs, active/pause lifecycle controls, and mission run triggers, preventing global list re-renders when modifying individual cluster parameters.
+
 ---
 
 ## 2. Project Lifecycle Status States

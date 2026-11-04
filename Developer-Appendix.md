@@ -55,6 +55,8 @@ AppState
 ```
 server-rs/
 ├── src/
+│   ├── adapter/           # External environment adapters & Git worktree sandboxing
+│   │   └── worktree.rs    # Ephemeral Git worktree lifecycle isolation
 │   ├── router.rs          # Axum route definitions (Gateway Pillar, 140+ endpoints)
 │   ├── state/             # AppState and Hub definitions (hubs/, init/, mock.rs)
 │   ├── routes/            # HTTP & WebSocket handler implementations
@@ -69,7 +71,9 @@ server-rs/
 │   │   │   ├── conductor.rs    # DAG plan generator & topological scheduler
 │   │   │   └── tools/          # Tool dispatching & filesystem sandboxes
 │   │   ├── business/      # Mock SMB Digital Twin service, connectors & SOPs
-│   │   ├── continuity/    # Workflow job scheduler & step executor
+│   │   ├── continuity/    # Workflow job scheduler & 5-stage step executor
+│   │   ├── context_manager.rs # Rolling dialogue compaction & scratchpad
+│   │   ├── reaper.rs      # Background actor process supervision & cleanup
 │   │   ├── mcp/           # Native Model Context Protocol (MCP) host
 │   │   ├── capability_map.rs # Swarm tiered capability recruitment index
 │   │   ├── mission.rs     # Swarm mission lifecycle & conductor state
@@ -108,6 +112,9 @@ The engine uses RFC 9457 compliant [[Glossary#problemdetails|ProblemDetails]] fo
 | `use_security_store` | `src/stores/security_store.ts` | Zero-Trust policy enforcement, kill-switches, and audit log |
 | `use_trace_store` | `src/stores/trace_store.ts` | Mission Flight Recorder waterfall traces & pulse telemetry |
 | `useLayoutNavigation` | `src/hooks/useLayoutNavigation.ts` | Multi-tab navigation and global keyboard shortcuts |
+| `useSwarmTelemetry` | `src/components/useSwarmTelemetry.ts` | Decoupled 10Hz socket telemetry, sliding window buffer, and simulation reheat |
+| `useCognitionCapabilities` | `src/components/agent-config/CognitionSection.tsx` | Isolated capability store subscriptions for agent cognitive configuration |
+| `useAgentConfig` | `src/components/agent-config/useAgentConfig.ts` | Consolidated agent configuration form state and mutation dispatchers |
 
 ### 3.2 Build Configuration
 
@@ -145,7 +152,12 @@ Custom tools run through the central dispatch system in `server-rs/src/agent/run
 
 ### 4.6 Workflow Engine Extensions (Continuity)
 
-The long-running workflow scheduling engine, Continuity, executes asynchronous tasks. Extensions to scheduling logic can be made in the Continuity scheduler (`server-rs/src/agent/continuity/scheduler.rs`) and step executor (`server-rs/src/agent/continuity/executor.rs`).
+The long-running workflow scheduling engine, Continuity, executes asynchronous tasks. Extensions to scheduling logic can be made in the Continuity scheduler (`server-rs/src/agent/continuity/scheduler.rs`) and step executor (`server-rs/src/agent/continuity/executor.rs`). The executor follows a 5-stage linearized lifecycle:
+1. `claim_or_skip_job`: Atomic pending job acquisition.
+2. `spawn_heartbeat_keeper`: Non-blocking heartbeat keeper preventing timeout reaping.
+3. `parse_job_execution_config`: Validates mission payload and env settings.
+4. `execute_job_mission`: Dispatches to runner within worktree sandbox.
+5. `finalize_job_execution`: Status persistence, metric emission, and lease release.
 
 ### 4.7 Mock SMB Digital Twin Practice Workspaces
 

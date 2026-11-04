@@ -112,6 +112,10 @@ Tadpole OS provides two high-performance force-directed graph visualizers:
 
 ### 3.1 Swarm Visualizer (`Swarm_Visualizer`)
 Exposes live virtual employee interactions, parent-child hierarchies, and task flow tracking. It pulses in real-time at 10Hz using system telemetry streams.
+- **Dual View Modes**: Switch between **Swarm Mode** (live virtual employee interactions, parent-child hierarchies, and task flow tracking pulsing at 10Hz) and **Logic / Reasoning Trace Mode** (dynamic DAG of model thought chains, tool evaluations, and verification steps).
+- **Diagnostics & Node Pinning**: Click any node to open the diagnostic pin overlay displaying raw thought text, tool payloads, and latency metrics without interrupting canvas physics.
+- **Sliding Window Buffer**: Employs a memory-bounded sliding window buffer of 200 nodes, automatically evicting stale events to guarantee smooth 60fps rendering during high-frequency swarm events.
+- **Canvas Physics & Decoupled Renderers**: Integrated pan, zoom, fit-to-view, and simulation reheat controls powered by `useSwarmTelemetry` and decoupled pure canvas renderers (`render_logic_node`, `render_swarm_node`).
 
 ### 3.2 Neural Map / Knowledge Graph (`KnowledgeGraph`)
 Exposes structural codebase references and semantic knowledge networks. Accessible via the **Neural Map** sidebar tab.
