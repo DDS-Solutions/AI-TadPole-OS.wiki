@@ -752,14 +752,14 @@ Implementation Hook: `directives/IDENTITY.md`, `.agent/skills/intelligent-routin
 ### AI Digital Twin (SMB)
 [Tier 1: Business Operations]
 Type: Target Business Runtime
-Purpose: Planned local-first virtual counterpart of a Small-to-Medium Business (SMB) for founder-voice calibration, data validation, PII handling, and customer/financial workflows. Company-scoped execution and storage are pending; current skill and outward components do not provide this isolation. Use synthetic inputs and stop at preview.
-Implementation Hook: `server-rs/src/agent/outward/outward_gateway.rs`, `server-rs/src/agent/outward/customer_catalog.rs`, `.agent/skills/digital-twin-voice/SKILL.md`, `.agent/skills/smb-data-ingestion/SKILL.md`
+Purpose: Planned local-first virtual counterpart of a Small-to-Medium Business (SMB) for founder-voice calibration, data validation, PII handling, and customer/financial workflows. The unified **SMB Digital Twin Workspace** (`/smb-practice`) provides isolated `Mock-1-Product` and `Mock-2-Service` practice workspaces with customer enquiry verification, human-in-the-loop response editing, company-scoped A2A catalog/FAQ management, and a 3-stage Workspace Promotion Gate (`mock` -> `read_only` -> `approved_write`). Live company-scoped execution and storage remain pending; use synthetic inputs and stop at preview.
+Implementation Hook: `src/pages/SMB_Practice.tsx`, `server-rs/src/agent/business/service.rs`, `server-rs/src/agent/outward/outward_gateway.rs`, `server-rs/src/agent/outward/customer_catalog.rs`, `.agent/skills/digital-twin-voice/SKILL.md`, `.agent/skills/smb-data-ingestion/SKILL.md`
 
 ### Company-Agnostic Workflows
 [Tier 1: Business Operations & Architecture]
 Type: Domain Abstraction Pattern
-Purpose: Target pattern for decoupling reusable process definitions from company branding, offerings, and credentials. The specification requires identical definitions to work across practice and live workspaces via scoped connectors and `BusinessProfile` state; this runtime is pending. Do not execute live business workflows; stop at synthetic preview.
-Implementation Hook: `docs/specs/mock-smb-digital-twin.md`, `server-rs/src/agent/outward/outward_gateway.rs`
+Purpose: Target pattern for decoupling reusable process definitions from company branding, offerings, and credentials. The specification requires identical definitions to work across practice and live workspaces via scoped connectors and `BusinessProfile` state; the first customer-enquiry slice is verified across `Mock-1-Product` and `Mock-2-Service` in `server-rs/src/agent/business/`, while live company promotion remains pending. Do not execute live business workflows; stop at synthetic preview.
+Implementation Hook: `docs/specs/mock-smb-digital-twin.md`, `server-rs/src/agent/business/service.rs`, `server-rs/src/agent/outward/outward_gateway.rs`
 
 ### FR-11 Permission Firewall
 [Tier 3: Security & Governance]
