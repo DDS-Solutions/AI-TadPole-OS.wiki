@@ -3,7 +3,7 @@ title: "Kill Switches"
 tier: "3"
 status: "reviewed"
 version: "1.1.464"
-last-verified: "2026-11-02"
+last-verified: "2026-11-20"
 network-badge: "none"
 risk-tags:
   - "RISK: HIGH"
@@ -22,55 +22,60 @@ These controls are reachable in **≤ 2 clicks from the Sidebar** (Tier 3 → Ki
 
 ## 1. Emergency Controls
 
-### 1.1 Halt Agents (`kill_agents`)
+### 1.1 Halt Agents (`kill_agents_admin` & `resume_engine`)
 
-Immediately halts all active agent thinking and execution loops and rejects pending oversight requests.
+Immediately halts all active agent thinking and execution loops, rejects pending oversight requests, and durably latches `dispatch_paused: true` in `data/governance_settings.json` until an administrator calls `POST /v1/engine/resume`.
 
 | Property | Value |
 |----------|-------|
-| **Backend Handler** | `kill_agents` ([engine_control.rs:L34](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/server-rs/src/routes/engine_control.rs#L34)) |
-| **Frontend Hook** | `handle_kill_switch` ([useOversightDashboard.ts:L153](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/src/hooks/useOversightDashboard.ts#L153)) |
-| **API Endpoint** | `POST /v1/engine/kill` |
-| **Dashboard Button Path** | Oversight dashboard → header panel → **[Button] Halt Agents** |
+| **Backend Handler** | `kill_agents_admin` → `kill_agents` ([engine_control.rs:L147](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/server-rs/src/routes/engine_control.rs#L147)) |
+| **Resume Handler** | `resume_engine` ([engine_control.rs:L155](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/server-rs/src/routes/engine_control.rs#L155)) |
+| **Frontend Hook** | `handle_kill_switch` ([useOversightDashboard.ts:L262](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/src/hooks/useOversightDashboard.ts#L262)) / `handle_resume_engine` (`L286`) |
+| **API Endpoints** | `POST /v1/engine/kill` (`RequireAdmin`), `POST /v1/engine/resume` (`RequireAdmin`), paired mobile `POST /v1/remote/agents/halt` |
+| **Dashboard Button Path** | Oversight dashboard → header panel → **[Button] Halt Agents** / **Resume Engine** |
 
 **[Button] Halt Agents**
 - *Default state*: Enabled/Online.
 - *Visible location*: Oversight dashboard header panel.
-- *Observable side effect*: Prompts the user with `confirm_halt_agents` dialog, then halts all active agent thinking loops by sending thread abort signals via the `handle_kill_switch` handler.
+- *Observable side effect*: Prompts the user with `confirm_halt_agents` dialog, then halts all active agent thinking loops and latches `dispatch_paused: true` via `handle_kill_switch` (requires `NEURAL_ADMIN_TOKEN` / browser Step-Up Administrative Token).
 - *Keyboard shortcut*: None.
 - *Missing in build*: Always present.
 
-**CLI Command:**
+**CLI Commands (Admin Token Required — `$NEURAL_TOKEN` returns `403 Forbidden`):**
 ```powershell
-curl -X POST http://localhost:8000/v1/engine/kill -H "Authorization: Bearer $NEURAL_TOKEN"
+# Halt all agents and latch dispatch_paused
+curl -X POST http://localhost:8000/v1/engine/kill -H "Authorization: Bearer $NEURAL_ADMIN_TOKEN"
+
+# Explicitly release dispatch_paused latch and resume task dispatch
+curl -X POST http://localhost:8000/v1/engine/resume -H "Authorization: Bearer $NEURAL_ADMIN_TOKEN"
 ```
 
 > [!CAUTION]
-> This immediately aborts all running agent tasks. In-progress work may be lost. Use the Oversight Queue's individual **Reject** buttons for targeted intervention first.
+> This immediately aborts all running agent tasks and blocks new dispatches across restarts until `POST /v1/engine/resume` is invoked by an administrator. Use the Oversight Queue's individual **Reject** buttons for targeted intervention first.
 
 ---
 
 ### 1.2 Kill Engine (`shutdown_engine`)
 
-Gracefully terminates the Axum service process, persisting all live agent states to the database before exit.
+Gracefully terminates the Axum service process, persisting all live agent states to the database before exit (`RequireAdmin`).
 
 | Property | Value |
 |----------|-------|
-| **Backend Handler** | `shutdown_engine` ([engine_control.rs:L91](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/server-rs/src/routes/engine_control.rs#L91)) |
-| **Frontend Hook** | `handle_kill_engine` ([useOversightDashboard.ts:L169](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/src/hooks/useOversightDashboard.ts#L169)) |
-| **API Endpoint** | `POST /v1/engine/shutdown` |
+| **Backend Handler** | `shutdown_engine` ([engine_control.rs:L190](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/server-rs/src/routes/engine_control.rs#L190)) |
+| **Frontend Hook** | `handle_kill_engine` ([useOversightDashboard.ts:L309](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/src/hooks/useOversightDashboard.ts#L309)) |
+| **API Endpoint** | `POST /v1/engine/shutdown` (`RequireAdmin`) |
 | **Dashboard Button Path** | Oversight dashboard → header panel → **[Button] Kill Engine** |
 
 **[Button] Kill Engine**
 - *Default state*: Enabled/Online.
 - *Visible location*: Oversight dashboard header panel.
-- *Observable side effect*: Prompts the user with `confirm_kill_engine` verification, **demands typing the uppercase word `"SHUTDOWN"` in the text input** ([useOversightDashboard.ts:L172-173](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/src/hooks/useOversightDashboard.ts#L172-L173)), and then terminates the Axum service process via the `shutdown_engine` handler.
+- *Observable side effect*: Prompts the user with `confirm_kill_engine` verification, **demands typing the uppercase word `"SHUTDOWN"` in the text input** ([useOversightDashboard.ts:L312-313](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/src/hooks/useOversightDashboard.ts#L312-L313)), and then terminates the Axum service process via `shutdown_engine`.
 - *Keyboard shortcut*: None.
 - *Missing in build*: Always present.
 
-**CLI Command:**
+**CLI Command (Admin Token Required):**
 ```powershell
-curl -X POST http://localhost:8000/v1/engine/shutdown -H "Authorization: Bearer $NEURAL_TOKEN"
+curl -X POST http://localhost:8000/v1/engine/shutdown -H "Authorization: Bearer $NEURAL_ADMIN_TOKEN"
 ```
 
 > [!CAUTION]
@@ -91,7 +96,7 @@ curl -X POST http://localhost:8000/v1/engine/shutdown -H "Authorization: Bearer 
 
 ## 3. Circuit Breaker (Client-Side)
 
-In addition to server-side kill switches, the frontend implements a **[[Glossary#circuit-breaker|Circuit Breaker]]** system that automatically protects the dashboard:
+In addition to server-side kill switches, the frontend implements a **[[Circuit Breaker|Glossary#circuit-breaker]]** system that automatically protects the dashboard:
 
 ### 3.1 Breaker States
 
@@ -115,13 +120,13 @@ In addition to server-side kill switches, the frontend implements a **[[Glossary
 
 ---
 
-→ *See [[Approvals-&-Quotas|§1]] for standard oversight controls.*
-→ *See [[Network-Boundaries|§2]] and [[Network-Boundaries|§3]] for CORS and proxy configuration.*
-→ *See [[Configuration|§4]] for network and breaker environment variables.*
+→ *See [[Approvals-&-Quotas]] for standard oversight controls.*
+→ *See [[Network-Boundaries]] and [[Network-Boundaries]] for CORS and proxy configuration.*
+→ *See [[Configuration]] for network and breaker environment variables.*
 
 ---
 
-**Complete Lexicon**: For the authoritative technical breakdown, see the main repository [`GLOSSARY.md`](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/docs/GLOSSARY.md). Every `[[Glossary#term|term]]` link on this page resolves to an entry there.
+**Complete Lexicon**: For the authoritative technical breakdown, see the main repository [`GLOSSARY.md`](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/docs/GLOSSARY.md). Every `[[term|Glossary#term]]` link on this page resolves to an entry there.
 
 <!-- Last verified against commit 3eef5c2d on 2026-11-02 -->
 [//]: # (wiki-page: Kill-Switches)

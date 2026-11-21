@@ -3,7 +3,7 @@ title: "Configuration"
 tier: "2"
 status: "verified"
 version: "1.1.464"
-last-verified: "2026-11-02"
+last-verified: "2026-11-20"
 commit: "3eef5c2d"
 network-badge: "optional"
 risk-tags:
@@ -33,16 +33,20 @@ This page is the comprehensive reference for all environment variables, feature 
 
 | Variable | Risk | Type | Default | Description |
 |----------|------|------|---------|-------------|
-| `NEURAL_TOKEN` | [RISK: HIGH] | string | `""` | Secret API token required to authenticate all client-dashboard requests. |
+| `NEURAL_TOKEN` | [RISK: HIGH] | string | `""` | Operational API token (`AuthenticatedRole::Deploy`) required to authenticate client-dashboard requests. |
+| `NEURAL_ADMIN_TOKEN` / `ADMIN_TOKEN` | [RISK: HIGH] | string | `""` | Administrative API token (`AuthenticatedRole::Admin`) required for all `RequireAdmin` routes (`403 Forbidden` for `NEURAL_TOKEN`). **Mandatory and distinct from `NEURAL_TOKEN` in production (`TADPOLE_ENV=production`).** |
+| `OVERSIGHT_PUBLIC_KEY` | [RISK: HIGH] | string | `""` | 64-hex Ed25519 verifying key pinned for signed oversight decisions (**mandatory in production**). |
+| `TADPOLE_BACKUP_PASSPHRASE` | [RISK: HIGH] | string | `""` | Passphrase (≥12 chars) for `TADPOLE_SNAP_V2` automated backups (never written to `system_backup.json`). |
+| `TADPOLE_BACKUP_ROOT` | [RISK: MEDIUM] | string | `""` | Optional extra authorized backup destination root (outside default `backups/` and `data/backups/`). |
 | `GEV_MCP_AUTHORIZATION` | [RISK: HIGH] | string | `""` | Complete `Bearer <test-token>` header value injected into the local GEV Port 3000 MCP client; never store a literal value in `.agent/mcp_config.json`. |
-| `NEURAL_ENGINE_ACCESS_TOKEN` | [RISK: HIGH] | string | `""` | Core sidecar access token. |
+| `NEURAL_ENGINE_ACCESS_TOKEN` | [RISK: HIGH] | string | `""` | Core sidecar access token (takes precedence over `NEURAL_TOKEN` when set). |
 | `AUDIT_PRIVATE_KEY` | [RISK: HIGH] | string | `""` | Private key seed for cryptographically signing transaction logs. |
 | `WORKFLOW_ENCRYPTION_KEY` | [RISK: HIGH] | string | `""` | Encryption key for securing workflow states. |
 | `CAPABILITY_KEY_CURR` | [RISK: HIGH] | string | `""` | Current signing key for client tokens. |
 | `CAPABILITY_KEY_PREV` | [RISK: HIGH] | string | `""` | Previous signing key for client tokens. |
 | `TEST_PROVIDER_KEY` | [RISK: HIGH] | string | `""` | Used in integration tests to bypass API keys. |
 
-→ *See [[Vault-&-Credentials|§1]] for how API keys are encrypted and stored client-side.*
+→ *See [[Vault-&-Credentials]] for how API keys are encrypted and stored client-side.*
 
 ---
 
@@ -58,12 +62,14 @@ This page is the comprehensive reference for all environment variables, feature 
 | `GOOGLE_API_KEY` | [RISK: HIGH] | string | `""` | `generativelanguage.googleapis.com` |
 | `INCEPTION_API_KEY` | [RISK: HIGH] | string | `""` | `api.inceptionlabs.ai` |
 | `DEEPSEEK_API_KEY` | [RISK: HIGH] | string | `""` | `api.deepseek.com` |
+| `OPENROUTER_API_KEY` | [RISK: HIGH] | string | `""` | `openrouter.ai` |
+| `REPLICATE_API_KEY` | [RISK: HIGH] | string | `""` | `api.replicate.com` |
 | `DISCORD_WEBHOOK` | [RISK: HIGH] | string | `""` | Discord notification webhook URL |
 
 > [!WARNING]
-> Provider API keys are stored encrypted in the browser vault. During task dispatch, the browser sends the decrypted key in the request body to the configured Tadpole OS engine, which uses it for the provider call. Use a trusted engine endpoint and HTTPS when remote; see [[Vault-&-Credentials|§1]] for details.
+> Provider API keys are stored encrypted in the browser vault. During task dispatch, the browser sends the decrypted key in the request body to the configured Tadpole OS engine, which uses it for the provider call. Use a trusted engine endpoint and HTTPS when remote; see [[Vault-&-Credentials]] for details.
 
-→ *See [[LLM-Providers|§2]] for provider-specific configuration details.*
+→ *See [[LLM-Providers]] for provider-specific configuration details.*
 
 ---
 
@@ -71,9 +77,12 @@ This page is the comprehensive reference for all environment variables, feature 
 
 | Variable | Risk | Type | Default | Description |
 |----------|------|------|---------|-------------|
-| `PRIVACY_MODE` | [RISK: HIGH] | boolean | `false` | When `true`, strictly blocks outbound cloud AI connections. |
-| `TADPOLE_ALLOW_LOCAL_HTTP` | [RISK: HIGH] | boolean | `false` | Bypasses secure HTTPS checks for local development loops. |
-| `AUTO_APPROVE_SAFE_SKILLS` | [RISK: HIGH] | boolean | `true` | Allows safe read-only operations to bypass the [[Approvals-&-Quotas|Oversight Queue]]. |
+| `TADPOLE_ENV` | [RISK: HIGH] | string | `development` | Set to `production` to enforce fail-closed startup (`NEURAL_ADMIN_TOKEN`, `OVERSIGHT_PUBLIC_KEY`, `ALLOWED_ORIGINS`). |
+| `PRIVACY_MODE` | [RISK: HIGH] | boolean | `false` | Routes runner LLM calls to local endpoints and blocks `/v1/engine/live-voice` (`403 Forbidden`); not a host-level egress firewall. |
+| `TADPOLE_ALLOW_LOCAL_HTTP` | [RISK: HIGH] | boolean | `false` | Allows backend Rust SSRF guard to reach local HTTP LLM providers (does not affect browser `SubtleCrypto`). |
+| `AUTO_APPROVE_SAFE_SKILLS` | [RISK: HIGH] | boolean | `false` | Fail-closed by default (`server-rs/src/state/mod.rs`); when explicitly enabled, allows safe read-only operations to bypass the Oversight Queue. |
+| `TADPOLE_TRUST_INTERPRETERS` | [RISK: HIGH] | boolean | `false` | Opt-in allowing agent shell execution of `python`, `node`, `cargo`, `npm`, `pnpm`, `rustc`. |
+| `TADPOLE_TRUST_HOOK_SHELLS` | [RISK: HIGH] | boolean | `false` | Opt-in allowing shell hook execution. |
 
 ---
 
@@ -87,10 +96,10 @@ This page is the comprehensive reference for all environment variables, feature 
 | `TRUST_PRIVATE_NETWORKS` | [RISK: HIGH] | boolean | `false` | Bypasses proxy verification on local subnet cards. |
 | `ALLOW_UNSAFE_CORS` | [RISK: HIGH] | boolean | `false` | Enables unsafe open CORS profiles. |
 | `TRUSTED_PROXIES` | [RISK: HIGH] | string | `""` | Permitted proxy IP lists. |
-| `VITE_SYSTEM_BREAKER_FAILURE_THRESHOLD` | [RISK: HIGH] | number | `5` | Maximum consecutive failures before tripping [[Glossary#circuit-breaker|Circuit Breaker]]. |
+| `VITE_SYSTEM_BREAKER_FAILURE_THRESHOLD` | [RISK: HIGH] | number | `5` | Maximum consecutive failures before tripping [[Circuit Breaker|Glossary#circuit-breaker]]. |
 | `VITE_SYSTEM_BREAKER_COOLDOWN_MS` | [RISK: HIGH] | number | `10000` | Cooldown time (ms) before attempting Half-Open probe. |
 
-→ *See [[Network-Boundaries|§2]] for CORS, proxy, and boundary configuration details.*
+→ *See [[Network-Boundaries]] for CORS, proxy, and boundary configuration details.*
 
 ---
 
@@ -100,11 +109,11 @@ This page is the comprehensive reference for all environment variables, feature 
 |----------|------|------|---------|-------------|
 | `DATABASE_URL` | [RISK: HIGH] | string | Unset: `data/state/tadpole.db` | Database connection path. If unset, an existing legacy `data/tadpole.db` is copied to the canonical path when needed. |
 | `DATA_DIR` | [RISK: MEDIUM] | string | `./data` | Root data storage path. |
-| `WORKSPACE_ROOT` | [RISK: MEDIUM] | string | (Dynamic) | Base sandboxing root path. Resolves to current directory or parent if in `server-rs` (code: [state/mod.rs:L412-421](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/server-rs/src/state/mod.rs#L412-L421)). |
+| `WORKSPACE_ROOT` | [RISK: MEDIUM] | string | (Dynamic) | Base sandboxing root path. Resolves to current directory or parent if in `server-rs` (code: [state/mod.rs:L79-88](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/server-rs/src/state/mod.rs#L79-L88)). |
 | `RESOURCE_ROOT` | [RISK: LOW] | string | `./resources` | Storage path for system instructions and graphics. |
-| `STATIC_DIR` | [RISK: MEDIUM] | string | `./static` | Directory path for static frontend assets. |
+| `STATIC_DIR` | [RISK: MEDIUM] | string | `dist` | Directory path for static frontend assets (`server-rs/src/router.rs:72`). |
 
-→ *See [[Updates-&-Backups|§1]] for backup path recommendations.*
+→ *See [[Updates-&-Backups]] for backup path recommendations.*
 
 ---
 
@@ -112,15 +121,16 @@ This page is the comprehensive reference for all environment variables, feature 
 
 | Variable | Risk | Type | Default | Description |
 |----------|------|------|---------|-------------|
-| `MAX_AGENTS` | [RISK: MEDIUM] | number | `50` | Registry limit for maximum concurrent agent identities. Code default is `50` (defined in [state/mod.rs:L547-551](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/server-rs/src/state/mod.rs#L547-L551)). `.env.example` ships `100`. |
+| `MAX_AGENTS` | [RISK: MEDIUM] | number | `50` | Registry limit for maximum concurrent agent identities (code default `50` in [state/mod.rs:L267-271](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/server-rs/src/state/mod.rs#L267-L271); `.env.example` ships `50`). |
 | `MAX_CLUSTERS` | [RISK: MEDIUM] | number | `10` | Caps active project directories. |
 | `MAX_SWARM_DEPTH` | [RISK: MEDIUM] | number | `5` | Hard limits recursive agent-spawning depth. Recommended: 3 for standard office hardware. |
 | `MAX_TASK_LENGTH` | [RISK: MEDIUM] | number | `32768` | Caps token consumption boundaries per prompt. |
 | `ENGINE_RATE_LIMIT` | [RISK: MEDIUM] | number | `2000` | Maximum HTTP requests per minute per IP. |
 | `DEFAULT_AGENT_BUDGET_USD` | [RISK: MEDIUM] | number | `1.0` | Spending budget limit for new sub-agents (USD). |
+| `DEFAULT_MISSION_BUDGET_USD` | [RISK: MEDIUM] | number | `5.0` | Default spending budget limit for new missions (USD). |
 | `WORKFLOW_CONCURRENCY_LIMIT` | [RISK: MEDIUM] | number | `5` | Limits simultaneous SOP workflow execution loops. |
 | `WORKFLOW_AGENT_TIMEOUT_SECS` | [RISK: MEDIUM] | number | `600` | Time limit for sub-agent executions in workflows. |
-| `MAX_CONCURRENT_RUNNERS` | [RISK: MEDIUM] | number | `20` | Upper limit on concurrently running agent worker tasks. |
+| `MAX_CONCURRENT_RUNNERS` | [RISK: MEDIUM] | number | `10` | Upper limit on concurrently running agent worker tasks (`server-rs/src/state/mod.rs:231-235`). |
 
 ---
 
@@ -129,8 +139,8 @@ This page is the comprehensive reference for all environment variables, feature 
 | Variable | Risk | Type | Default | Description |
 |----------|------|------|---------|-------------|
 | `OLLAMA_HOST` | [RISK: MEDIUM] | string | `http://localhost:11434` | Endpoint for local Ollama model runs. |
-| `LANCEDB_DEDUPE_THRESHOLD` | [RISK: MEDIUM] | number | `0.9` | Similarity score threshold for RAG deduplication. |
-| `LANCEDB_DRIFT_THRESHOLD` | [RISK: MEDIUM] | number | `0.8` | Similarity score threshold for re-indexing triggers. |
+| `LANCEDB_DEDUPE_THRESHOLD` | [RISK: MEDIUM] | number | `0.2` (`.env.example`: `0.85`) | Cosine distance/similarity threshold for RAG deduplication. |
+| `LANCEDB_DRIFT_THRESHOLD` | [RISK: MEDIUM] | number | `0.85` (`.env.example`: `0.6`) | Threshold for semantic drift alerts and re-indexing triggers. |
 | `SME_SYNC_INTERVAL_MINS` | [RISK: MEDIUM] | number | `30` | Re-indexing interval for background data sync workers. |
 | `FAILOVER_AMBER_THRESHOLD` | [RISK: MEDIUM] | number | `3` | Failure count leading to provider health warning. |
 | `FAILOVER_RED_THRESHOLD` | [RISK: MEDIUM] | number | `5` | Failure count leading to provider offline state. |
@@ -140,8 +150,8 @@ This page is the comprehensive reference for all environment variables, feature 
 | `VAD_MODEL_PATH` | [RISK: MEDIUM] | string | `""` | Local path to Silero VAD voice model weights. |
 | `WHISPER_MODEL_PATH` | [RISK: MEDIUM] | string | `""` | Local path to Whisper speech recognition weights. |
 
-→ *See [[LLM-Providers|§3]] for provider configuration and failover logic.*
-→ *See [[RAG-&-Memory|§1.2]] for LanceDB and vector memory tuning.*
+→ *See [[LLM-Providers]] for provider configuration and failover logic.*
+→ *See [[RAG-&-Memory]] for LanceDB and vector memory tuning.*
 
 ---
 
@@ -152,6 +162,7 @@ This page is the comprehensive reference for all environment variables, feature 
 | `RUST_LOG` | [RISK: SAFE] | string | `server_rs=info,tower_http=debug` | Diagnostic logging output levels. |
 | `DISABLE_TELEMETRY` | [RISK: LOW] | boolean | `false` | Stops logging OTel telemetry. |
 | `HEARTBEAT_INTERVAL_SECS` | [RISK: LOW] | number | `3` | Heartbeat update interval in seconds. |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | [RISK: LOW] | string | `""` | OpenTelemetry OTLP collector endpoint (e.g., Jaeger). |
 
 ---
 
@@ -178,7 +189,7 @@ These compile-time flags control which optional subsystems are included in the b
 | `vector-memory` | [RISK: MEDIUM] | Compiles LanceDB + Apache Arrow for persistent semantic memory indexing. Stores agent and mission vectors under `data/workspaces/<cluster-id>/`. Disabled by default (`default = []` in `server-rs/Cargo.toml`). |
 | `neural-audio` | [RISK: MEDIUM] | Integrates ONNX runtime (`ort`), Whisper STT, and audio utilities for real-time voice streaming. Disabled by default on legacy CPUs. |
 
-→ *See [[Installation|§3]] for compilation commands.*
+→ *See [[Installation]] for compilation commands.*
 
 ---
 
@@ -194,7 +205,7 @@ This utility relies on command-line arguments and does not read any `PARITY_GUAR
 
 ---
 
-**Complete Lexicon**: For the authoritative technical breakdown, see the main repository [`GLOSSARY.md`](https://github.com/DDS-Solutions/AI-Tadpole-OS/blob/main/docs/GLOSSARY.md). Every `[[Glossary#term|term]]` link on this page resolves to an entry there.
+**Complete Lexicon**: For the authoritative technical breakdown, see the main repository [`GLOSSARY.md`](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/docs/GLOSSARY.md). Every `[[term|Glossary#term]]` link on this page resolves to an entry there.
 
 <!-- Last verified against commit 3eef5c2d on 2026-11-02 -->
 [//]: # (wiki-page: Configuration)

@@ -3,7 +3,7 @@ title: "LLM Providers"
 tier: "2"
 status: "verified"
 version: "1.1.464"
-last-verified: "2026-11-02"
+last-verified: "2026-11-20"
 commit: "3eef5c2d"
 network-badge: "required"
 risk-tags:
@@ -20,10 +20,10 @@ This page covers the configuration of LLM providers — both local (Ollama) and 
 
 ## 1. Provider Configuration (`Model_Manager`)
 
-The credential manager for local and cloud AI providers. All API keys are encrypted using the [[Glossary#secure-credentials-vault|Secure Credentials Vault]].
+The credential manager for local and cloud AI providers. All API keys are encrypted using the [[Secure Credentials Vault|Glossary#secure-credentials-vault]].
 
 > [!IMPORTANT]
-> Accessing API keys requires typing your [[Glossary#master-passphrase|Master Passphrase]]. Credentials are encrypted using **PBKDF2 + AES-256-GCM** via the browser's native `SubtleCrypto` API and stored in browser `localStorage`. Encryption runs in a **background Web Worker** (`crypto.worker.ts`) to prevent UI lag.
+> Accessing API keys requires typing your [[Master Passphrase|Glossary#master-passphrase]]. Credentials are encrypted using **PBKDF2 + AES-256-GCM** via the browser's native `SubtleCrypto` API and stored in browser `localStorage`. Encryption runs in a **background Web Worker** (`crypto.worker.ts`) to prevent UI lag.
 
 ### 1.1 Interactive Elements
 
@@ -106,9 +106,9 @@ Save, Test, and Discover share validated connection drafts. Leave the API key bl
 | Provider | Endpoint | Env Variable | Code Reference |
 |----------|----------|-------------|----------------|
 | OpenAI | `api.openai.com` | `OPENAI_API_KEY` [RISK: HIGH] | `server-rs/src/agent/runner/provider/resolution/mod.rs` |
-| Anthropic | `api.anthropic.com` | `ANTHROPIC_API_KEY` [RISK: HIGH] | [anthropic.rs:L116](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/server-rs/src/agent/anthropic.rs#L116), [model_manager.rs:L126](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/server-rs/src/routes/model_manager.rs#L126) |
-| Google Gemini | `generativelanguage.googleapis.com` | `GOOGLE_API_KEY` [RISK: HIGH] | [gemini.rs:L142](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/server-rs/src/agent/gemini.rs#L142), [model_manager.rs:L135](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/server-rs/src/routes/model_manager.rs#L135) |
-| Groq | `api.groq.com` | `GROQ_API_KEY` [RISK: HIGH] | [groq.rs:L136](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/server-rs/src/agent/groq.rs#L136), [model_manager.rs:L171](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/server-rs/src/routes/model_manager.rs#L171) |
+| Anthropic | `api.anthropic.com` | `ANTHROPIC_API_KEY` [RISK: HIGH] | [anthropic.rs:L116](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/server-rs/src/agent/anthropic.rs#L116), [model_manager.rs:L126](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/server-rs/src/routes/model_manager.rs#L126) |
+| Google Gemini | `generativelanguage.googleapis.com` | `GOOGLE_API_KEY` [RISK: HIGH] | [gemini.rs:L142](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/server-rs/src/agent/gemini.rs#L142), [model_manager.rs:L135](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/server-rs/src/routes/model_manager.rs#L135) |
+| Groq | `api.groq.com` | `GROQ_API_KEY` [RISK: HIGH] | [groq.rs:L136](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/server-rs/src/agent/groq.rs#L136), [model_manager.rs:L171](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/server-rs/src/routes/model_manager.rs#L171) |
 | Inception | `api.inceptionlabs.ai` | `INCEPTION_API_KEY` [RISK: HIGH] | `server-rs/src/agent/runner/provider/resolution/mod.rs` |
 | DeepSeek | `api.deepseek.com` | `DEEPSEEK_API_KEY` [RISK: HIGH] | `server-rs/src/agent/runner/provider/resolution/mod.rs` |
 
@@ -173,12 +173,12 @@ The engine monitors provider health using a state machine:
 | `FAILOVER_MAX_ATTEMPTS` [RISK: MEDIUM] | `3` | Maximum retry attempts to alternative providers. |
 | `PROVIDER_TIMEOUT_SECS` [RISK: MEDIUM] | `60` | Timeout limit on active model generations. |
 
-→ *See [[Vault-&-Credentials|§1]] for vault security details.*
-→ *See [[Configuration|§2]] for the complete API key reference.*
+→ *See [[Vault-&-Credentials]] for vault security details.*
+→ *See [[Configuration]] for the complete API key reference.*
 
 ---
 
-**Complete Lexicon**: For the authoritative technical breakdown, see the main repository [`GLOSSARY.md`](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/docs/GLOSSARY.md). Every `[[Glossary#term|term]]` link on this page resolves to an entry there.
+**Complete Lexicon**: For the authoritative technical breakdown, see the main repository [`GLOSSARY.md`](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/docs/GLOSSARY.md). Every `[[term|Glossary#term]]` link on this page resolves to an entry there.
 
 <!-- Last verified against commit 3eef5c2d on 2026-11-02 -->
 [//]: # (wiki-page: LLM-Providers)

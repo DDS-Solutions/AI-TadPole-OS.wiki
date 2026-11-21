@@ -3,7 +3,7 @@ title: "Cost Monitoring"
 tier: "3"
 status: "reviewed"
 version: "1.1.464"
-last-verified: "2026-11-02"
+last-verified: "2026-11-20"
 network-badge: "none"
 risk-tags:
   - "RISK: MEDIUM"
@@ -108,7 +108,7 @@ Each agent tracks its own cost accumulation via `RunContext.mission_state.curren
 | **Use local models (Ollama)** | $0.00 per query | Install Ollama + `llama3:8b`, set `OLLAMA_HOST` |
 | **Lower reasoning depth** | Fewer tokens per turn | Set Mythos Reasoning Depth to 1-4 for simple tasks |
 | **Set tight budgets** | Prevents runaway spend | `DEFAULT_AGENT_BUDGET_USD=0.50` |
-| **Use auto-approve for reads** | Fewer manual approvals | Keep `AUTO_APPROVE_SAFE_SKILLS=true` |
+| **Use auto-approve for reads** | Fewer manual approvals | Optionally enable `AUTO_APPROVE_SAFE_SKILLS=true` (default is `false`) |
 | **Review token efficiency** | Find wasteful prompts | Inspect `Command_Table` token counts per query |
 
 > [!TIP]
@@ -118,11 +118,11 @@ Each agent tracks its own cost accumulation via `RunContext.mission_state.curren
 
 ## 4. Telemetry & Accumulation
 
-The engine tracks tokens globally via `GovernanceHub::tpm_accumulator` ([gov.rs:L38](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/server-rs/src/state/hubs/gov.rs#L38)) (Tokens Per Minute), which feeds into the dashboard metrics:
+The engine tracks tokens globally via `GovernanceHub::tpm_accumulator` ([gov.rs:L37](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/server-rs/src/state/hubs/gov.rs#L37)) (Tokens Per Minute), which feeds into the dashboard metrics:
 
 | Metric | Source | Description |
 |--------|--------|-------------|
-| TPM (Tokens Per Minute) | `GovernanceHub::tpm_accumulator` ([gov.rs:L38](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/server-rs/src/state/hubs/gov.rs#L38)) | Global token throughput counter |
+| TPM (Tokens Per Minute) | `GovernanceHub::tpm_accumulator` ([gov.rs:L37](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/server-rs/src/state/hubs/gov.rs#L37)) | Global token throughput counter |
 | Per-run cost | `RunContext.mission_state.current_cost_usd` | Cumulative cost for the active agent run |
 | Budget cap | `RunContext.mission_state.budget_usd` | Maximum spend allowed for the run |
 
@@ -135,13 +135,13 @@ The engine tracks tokens globally via `GovernanceHub::tpm_accumulator` ([gov.rs:
 
 ---
 
-→ *See [[Approvals-&-Quotas|§2]] for budget enforcement and failure modes.*
-→ *See [[Configuration|§6]] for engine limit settings (`DEFAULT_AGENT_BUDGET_USD`, `MAX_TASK_LENGTH`).*
-→ *See [[LLM-Providers|§6]] for provider failover thresholds.*
+→ *See [[Approvals-&-Quotas]] for budget enforcement and failure modes.*
+→ *See [[Configuration]] for engine limit settings (`DEFAULT_AGENT_BUDGET_USD`, `MAX_TASK_LENGTH`).*
+→ *See [[LLM-Providers]] for provider failover thresholds.*
 
 ---
 
-**Complete Lexicon**: For the authoritative technical breakdown, see the main repository [`GLOSSARY.md`](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/docs/GLOSSARY.md). Every `[[Glossary#term|term]]` link on this page resolves to an entry there.
+**Complete Lexicon**: For the authoritative technical breakdown, see the main repository [`GLOSSARY.md`](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/docs/GLOSSARY.md). Every `[[term|Glossary#term]]` link on this page resolves to an entry there.
 
 <!-- Last verified against commit 3eef5c2d on 2026-11-02 -->
 [//]: # (wiki-page: Cost-Monitoring)

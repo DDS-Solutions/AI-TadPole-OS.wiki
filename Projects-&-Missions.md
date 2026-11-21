@@ -3,7 +3,7 @@ title: "Projects & Missions"
 tier: "1"
 status: "verified"
 version: "1.1.464"
-last-verified: "2026-11-02"
+last-verified: "2026-11-20"
 commit: "3eef5c2d"
 network-badge: "none"
 risk-tags:
@@ -73,12 +73,12 @@ Clear project scoping ensures virtual teams execute tasks quickly and stay withi
 
 ## 2. Project Lifecycle Status States
 
-Swarm missions transition through a strict state machine representing different phases of execution (defined in [[Glossary#missionstatus|MissionStatus]] and backend [`types.rs:L129-136`](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/server-rs/src/agent/types.rs#L129-L136)):
+Swarm missions transition through a strict state machine representing different phases of execution (defined in [[MissionStatus|Glossary#missionstatus]] and backend [`types/mission.rs:L20`](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/server-rs/src/agent/types/mission.rs#L20)):
 
 | State | Description |
 |-------|-------------|
 | **Pending** | The project has been created by the operator but has not yet been initiated. |
-| **SpecReview** | The [[Glossary#department-lead|Department Lead]] agent reviews the project goals, scopes the recipes, and validates the required inputs and skills before beginning work. |
+| **SpecReview** | The [[Department Lead|Glossary#department-lead]] agent reviews the project goals, scopes the recipes, and validates the required inputs and skills before beginning work. |
 | **Active** | Specialists are actively executing tools, processing documents, and reasoning in the workspace sandbox. |
 | **Completed** | The primary goal is achieved, and a final summary report is compiled by the Department Lead. |
 | **Failed** | The swarm encountered a terminal error, exceeded the budget, or reached maximum delegation depth. |
@@ -88,11 +88,11 @@ Swarm missions transition through a strict state machine representing different 
 
 ## 3. Workspace Cluster Limits
 
-To prevent system overload on local nodes, the maximum number of concurrent projects is capped by the `MAX_CLUSTERS` [RISK: MEDIUM] engine setting (default: `10` in code [`state/mod.rs:L552-556`](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/server-rs/src/state/mod.rs#L552-L556) and [`.env.example`](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/.env.example)).
+To prevent system overload on local nodes, the maximum number of concurrent projects is capped by the `MAX_CLUSTERS` [RISK: MEDIUM] engine setting (default: `10` in code [`state/mod.rs:L272-276`](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/server-rs/src/state/mod.rs#L272-L276) and [`.env.example`](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/.env.example)).
 
 If the active workspace count matches this limit:
 - Any attempts by the operator to initialize a new project workspace are **blocked**.
-- A warning log is emitted: `Cluster limit reached` (logged as level `'warning'` by [`workspace_service.ts:L65-68`](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/src/services/workspace_service.ts#L65-L68)).
+- A warning log is emitted: `Cluster limit reached` (logged as level `'warning'` by [`workspace_service.ts:L83`](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/src/services/workspace_service.ts#L83)).
 
 > [!TIP]
 > For standard office hardware, keeping active projects under 5 is recommended to ensure smooth operation. The absolute maximum is 10.
@@ -142,7 +142,7 @@ To ensure safety during execution, Tadpole OS runs a dynamic telemetry engine to
   - The engine resolves active OKF playbooks assigned to a cluster's ID and automatically mounts them to the cluster's directory on disk as a read-only local JSON file (`playbooks.json`), allowing local agents to access playbooks without making direct database calls.
   - Active playbooks are rendered on the dashboard as clickable badges that deep-link to the **Semantic OKF Graph** page.
 
-→ *See [[RAG-&-Memory|§1]] for local data synchronization details.*
+→ *See [[RAG-&-Memory]] for local data synchronization details.*
 
 ---
 
@@ -176,12 +176,12 @@ To protect core business documents from accidental modifications, virtual employ
 The central nervous system for monitoring running processes and hardware loads:
 
 - **Operations Center**: Real-time agent status dashboard and engine health checks.
-- **Org Chart**: Visual graph of the command chain from [[Glossary#department-lead|Department Lead]] to sub-agents.
+- **Org Chart**: Visual graph of the command chain from [[Department Lead|Glossary#department-lead]] to sub-agents.
 - **Scheduled Jobs**: Manage recurring tasks (e.g., scraping weekly invoices, building weekly status updates) with the visual Schedule Helper supporting recurring intervals and targeted calendar date/time expressions.
 
-→ *See [[Approvals-&-Quotas|§1]] for oversight queue details.*
-→ *See [[Cost-Monitoring|§2]] for security dashboard and cost quota details.*
-→ *See [[Dashboard-Guide|§3]] for the swarm visualizer that powers the Org Chart.*
+→ *See [[Approvals-&-Quotas]] for oversight queue details.*
+→ *See [[Cost-Monitoring]] for security dashboard and cost quota details.*
+→ *See [[Dashboard-Guide]] for the swarm visualizer that powers the Org Chart.*
 
 ---
 
@@ -219,7 +219,7 @@ To reduce database index sizes, configuration loading times, and state synchroni
 
 ---
 
-**Complete Lexicon**: For the authoritative technical breakdown, see the main repository [`GLOSSARY.md`](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/docs/GLOSSARY.md). Every `[[Glossary#term|term]]` link on this page resolves to an entry there.
+**Complete Lexicon**: For the authoritative technical breakdown, see the main repository [`GLOSSARY.md`](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/docs/GLOSSARY.md). Every `[[term|Glossary#term]]` link on this page resolves to an entry there.
 
 <!-- Last verified against commit 3eef5c2d on 2026-11-02 -->
 [//]: # (wiki-page: Projects-&-Missions)

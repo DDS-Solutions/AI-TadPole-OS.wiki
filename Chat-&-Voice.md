@@ -3,7 +3,7 @@ title: "Chat & Voice"
 tier: "1"
 status: "verified"
 version: "1.1.464"
-last-verified: "2026-11-02"
+last-verified: "2026-11-20"
 commit: "3eef5c2d"
 network-badge: "required"
 risk-tags:
@@ -23,9 +23,9 @@ Tadpole OS provides two primary communication interfaces for directing your virt
 
 The primary natural language interface for issuing directives to your virtual departments. It supports granular audience targeting:
 
-- **Agent Scope** ([[Glossary#rag-scope|RAG Scope]]): 1:1 communication with a selected virtual employee. Context is limited to that agent's specific role memory.
-- **[[Glossary#department-scope|Department Scope]]**: Department-wide instructions (e.g., `#marketing`).
-- **Global Scope** ([[Glossary#swarm-pulse|Swarm Pulse]]): Broadcasts messages to all active agents.
+- **Agent Scope** ([[RAG Scope|Glossary#rag-scope]]): 1:1 communication with a selected virtual employee. Context is limited to that agent's specific role memory.
+- **[[Department Scope|Glossary#department-scope]]**: Department-wide instructions (e.g., `#marketing`).
+- **Global Scope** ([[Swarm Pulse|Glossary#swarm-pulse]]): Broadcasts messages to all active agents.
 
 ### 1.1 Command Syntax
 
@@ -40,7 +40,7 @@ The primary natural language interface for issuing directives to your virtual de
 - **[Toggle] Safe Execution**
   - *Default state*: `false` (Unchecked, allowing safe-mode execution configurations via `is_safe_mode`).
   - *Visible location*: Bottom command bar of the `SovereignChat` panel.
-  - *Observable side effect*: When enabled, enforces strict approval requirements, blocking agents from performing modifications without explicit confirmation in the [[Approvals-&-Quotas|Oversight Queue]].
+  - *Observable side effect*: When enabled, enforces strict approval requirements, blocking agents from performing modifications without explicit confirmation in the [[Oversight Queue|Approvals-&-Quotas]].
   - *Keyboard shortcut*: None.
   - *Missing in build*: Always present.
 
@@ -101,7 +101,7 @@ The primary natural language interface for issuing directives to your virtual de
 | `[Shortcut: 1-6]` | Quick-navigate to tabs (when input fields are out of focus) |
 
 > [!NOTE]
-> Keyboard shortcuts cited in [`useLayoutNavigation.ts:L51-83`](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/src/hooks/layout/useLayoutNavigation.ts#L51-L83).
+> Keyboard shortcuts cited in [`useLayoutNavigation.ts:L51-83`](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/src/hooks/layout/useLayoutNavigation.ts#L51-L83).
 
 ### 1.4 Swarm Visualizer Integration
 
@@ -114,7 +114,7 @@ The `SovereignChat` is integrated with the visual **Team Graph** (rendered by `S
   - *Keyboard shortcut*: None.
   - *Missing in build*: Always present.
 
-→ *See [[Vault-&-Credentials|§1]] for vault security details.*
+→ *See [[Vault-&-Credentials]] for vault security details.*
 
 ---
 
@@ -125,7 +125,7 @@ The `SovereignChat` is integrated with the visual **Team Graph** (rendered by `S
 A voice-driven extension providing hands-free inputs and a dedicated "Standup Meeting" portal for team coordination.
 
 > [!IMPORTANT]
-> The Voice Interface requires the `neural-audio` build feature flag to be enabled at compile time. Without it, voice features are unavailable. See [[Configuration|§10]] for feature flag details.
+> Local offline Whisper STT/VAD requires compiling with `--features neural-audio` (`WHISPER_MODEL_PATH`, `VAD_MODEL_PATH`). Cloud Live Voice (`GET /v1/engine/live-voice`, Gemini Live proxy) is available without `neural-audio`, strictly requires `Sec-WebSocket-Protocol: bearer.<token>` pre-auth, is budget-metered (`system:live_voice`, 100 MB session cap), and is **blocked with `403 Forbidden` whenever Privacy Shield (`PRIVACY_MODE`) is active** (`server-rs/src/routes/ws/live.rs`). See [[Configuration]] for build feature flags.
 
 ### 2.1 Core Interface Elements
 
@@ -184,20 +184,21 @@ A voice-driven extension providing hands-free inputs and a dedicated "Standup Me
 
 ### 2.4 Network Data Path (Voice)
 
-| Data Sent | Endpoint | Trigger | Server-Side Logging? |
-|-----------|----------|---------|---------------------|
-| Audio PCM chunks | Local engine (`/v1/audio/stream`) | User starts voice channel | No — processed in-memory |
-| Transcribed text (if using cloud STT) | Cloud STT provider endpoint | Voice channel with cloud provider | Varies by provider |
+| Data Sent | Endpoint | Trigger | Notes |
+|-----------|----------|---------|-------|
+| Live Voice bidirectional audio | `GET /v1/engine/live-voice` (WS proxy to `generativelanguage.googleapis.com`) | User starts Live Voice channel | Requires `Sec-WebSocket-Protocol: bearer.<token>` pre-auth; **blocked (`403 Forbidden`) when Privacy Shield is active** |
+| Audio transcription (STT) | `POST /v1/engine/transcribe` | Speech-to-text request | Uses local Whisper when built with `neural-audio`, or configured STT provider |
+| Text-to-Speech (TTS) | `POST /v1/engine/speak` | Voice playback request | Uses local Piper (`PIPER_MODEL_PATH`) or configured TTS provider |
 
 > [!WARNING]
-> If using a cloud speech-to-text provider, audio data is transmitted to the provider endpoint. For maximum privacy, use the local `neural-audio` feature with `WHISPER_MODEL_PATH` [RISK: MEDIUM] and `VAD_MODEL_PATH` [RISK: MEDIUM] configured.
+> Live Voice (`GET /v1/engine/live-voice`) streams audio to Google Gemini Live unless blocked by Privacy Shield (`PRIVACY_MODE=true`). For local-only speech processing, build with `--features neural-audio` and configure `WHISPER_MODEL_PATH`, `VAD_MODEL_PATH`, and `PIPER_MODEL_PATH`.
 
-→ *See [[LLM-Providers|§2]] for provider configuration.*
-→ *See [[Network-Boundaries|§5]] for network egress rules.*
+→ *See [[LLM-Providers]] for provider configuration.*
+→ *See [[Network-Boundaries]] for network egress rules.*
 
 ---
 
-**Complete Lexicon**: For the authoritative technical breakdown, see the main repository [`GLOSSARY.md`](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/docs/GLOSSARY.md). Every `[[Glossary#term|term]]` link on this page resolves to an entry there.
+**Complete Lexicon**: For the authoritative technical breakdown, see the main repository [`GLOSSARY.md`](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/docs/GLOSSARY.md). Every `[[term|Glossary#term]]` link on this page resolves to an entry there.
 
 <!-- Last verified against commit 3eef5c2d on 2026-11-02 -->
 [//]: # (wiki-page: Chat-&-Voice)

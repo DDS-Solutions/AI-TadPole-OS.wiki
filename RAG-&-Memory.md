@@ -3,7 +3,7 @@ title: "RAG & Memory"
 tier: "2"
 status: "verified"
 version: "1.1.464"
-last-verified: "2026-11-02"
+last-verified: "2026-11-20"
 commit: "3eef5c2d"
 network-badge: "none"
 risk-tags:
@@ -22,7 +22,7 @@ The data intelligence layer synchronizes your local folders and databases with t
 
 ### 1.1 Multi-Factor Scoring (MFS)
 
-Combines three scoring dimensions to find the most accurate records. Defined in [`rag_scoring.rs`](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/server-rs/src/types/rag_scoring.rs):
+Combines three scoring dimensions to find the most accurate records. Defined in [`rag_scoring.rs`](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/server-rs/src/types/rag_scoring.rs):
 
 | Factor | Weight | Description |
 |--------|--------|-------------|
@@ -35,8 +35,8 @@ Combines three scoring dimensions to find the most accurate records. Defined in 
 System sync workers automatically index changes in your mapped directories:
 
 - **Sync Interval**: `SME_SYNC_INTERVAL_MINS` [RISK: MEDIUM] — default `30` minutes. Controls how often the data sync worker re-indexes mapped directories.
-- **Deduplication Threshold**: `LANCEDB_DEDUPE_THRESHOLD` [RISK: MEDIUM] — default `0.9`. Similarity score above which documents are considered duplicates.
-- **Drift Threshold**: `LANCEDB_DRIFT_THRESHOLD` [RISK: MEDIUM] — default `0.8`. Similarity score below which re-indexing is triggered.
+- **Deduplication Threshold**: `LANCEDB_DEDUPE_THRESHOLD` [RISK: MEDIUM] — Rust default `0.2` (`.env.example`: `0.85`). Cosine distance/similarity threshold for RAG deduplication.
+- **Drift Threshold**: `LANCEDB_DRIFT_THRESHOLD` [RISK: MEDIUM] — Rust default `0.85` (`.env.example`: `0.6`). Threshold for semantic drift alerts and re-indexing triggers.
 
 ---
 
@@ -73,7 +73,7 @@ cd server-rs
 cargo build --release --features vector-memory
 ```
 
-→ *See [[Installation|§3.2]] for complete build instructions.*
+→ *See [[Installation]] for complete build instructions.*
 
 ---
 
@@ -152,14 +152,14 @@ The React dashboard supports swapping between visualizers directly from the HUD:
 
 ## 6. Agent Scope & RAG Scope
 
-The [[Glossary#rag-scope|RAG Scope]] defines the data ingestion context that limits an agent's retrieval:
+The [[RAG Scope|Glossary#rag-scope]] defines the data ingestion context that limits an agent's retrieval:
 
 - **File-level**: Agent can only access specific files in its `allowed_files` list.
 - **Workspace-level**: Agent retrieves from all indexed documents in its assigned workspace.
 - **Global-level**: Agent can access the swarm-wide knowledge vault (when enabled).
 
-→ *See [[Virtual-Employees|§3]] for agent sandboxing and scope controls.*
-→ *See [[Configuration|§7]] for LanceDB and sync interval settings.*
+→ *See [[Virtual-Employees]] for agent sandboxing and scope controls.*
+→ *See [[Configuration]] for LanceDB and sync interval settings.*
 
 ---
 
@@ -171,7 +171,7 @@ Tadpole OS implements dialogue context compaction in the `ContextManager` to kee
 
 ---
 
-**Complete Lexicon**: For the authoritative technical breakdown, see the main repository [`GLOSSARY.md`](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/docs/GLOSSARY.md). Every `[[Glossary#term|term]]` link on this page resolves to an entry there.
+**Complete Lexicon**: For the authoritative technical breakdown, see the main repository [`GLOSSARY.md`](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/docs/GLOSSARY.md). Every `[[term|Glossary#term]]` link on this page resolves to an entry there.
 
 <!-- Last verified against commit 3eef5c2d on 2026-11-02 -->
 [//]: # (wiki-page: RAG-&-Memory)

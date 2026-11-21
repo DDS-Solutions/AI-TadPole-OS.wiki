@@ -3,7 +3,7 @@ title: "Glossary"
 tier: "reference"
 status: "verified"
 version: "1.1.464"
-last-verified: "2026-11-02"
+last-verified: "2026-11-20"
 commit: "3eef5c2d"
 network-badge: "none"
 risk-tags: []
@@ -145,7 +145,6 @@ Parameters:
 - renderer (`Arc<dyn crate::agent::runner::service_traits::PromptRendererTrait>`): Definition: System prompt template renderer.
 - base_dir (std::path::PathBuf): Definition: Base directory for relative path resolution.
 - tool_cache (`Arc<parking_lot::Mutex<crate::agent::runner::tools::cache::SharedToolCache>>`): Definition: Shared cache for read-only tool results.
-- conflict_manager (`Arc<crate::security::conflict::ConflictManager>`): Definition: Registry for conflict locks during concurrent file operations.
 - blueprint_cache (`tokio::sync::OnceCell<Arc<crate::services::blueprint_service::Blueprint>>`): Definition: Cached codebase blueprint for System 2 indexing.
 - payment_router (`Arc<crate::agent::runner::a2a_router::PaymentRouter>`): Definition: PaymentRouter managing local mock transactions, L3 hybrid blockchain exits, economic zones, and daily spend limit checks.
 Return Value: N/A
@@ -158,14 +157,15 @@ Type: struct
 Purpose: Manages tamper-evident auditing and preventative security protocols.
 Parameters:
 - audit_trail (`Arc<MerkleAuditTrail>`): Definition: Tamper-evident audit trail engine (Merkle Hash Chain).
+- conflict_manager (`Arc<crate::security::conflict::ConflictManager>`): Definition: Registry for conflict locks during concurrent file operations.
 - budget_guard (`Arc<BudgetGuard>`): Definition: Persistent budget governance and metering engine.
 - shell_scanner (`Arc<ShellScanner>`): Definition: Proactive shell safety scanner (API key leak protection).
 - secret_redactor (`Arc<SecretRedactor>`): Definition: Runtime secret redactor for logs and telemetry.
 - system_monitor (`Arc<SecurityMonitor>`): Definition: System resource and environment monitor.
 - permission_policy (`Arc<PermissionPolicy>`): Definition: Dynamic tool permission and governance policy engine.
-- deploy_token (`String`): Definition: Authentication token for administrative/deploy requests.
-- admin_token (`String`): Definition: Secondary administrative access token for privileged system operations.
-- oversight_public_key (`Option<String>`): Definition: Optional RSA/EC public key used to verify cryptographically signed oversight decisions.
+- deploy_token (`String`): Definition: Operational authentication token (`NEURAL_TOKEN`, `AuthenticatedRole::Deploy`); rejected (`403 Forbidden`) by `RequireAdmin`.
+- admin_token (`String`): Definition: Administrative access token (`NEURAL_ADMIN_TOKEN`, `AuthenticatedRole::Admin`) required for privileged operations; mandatory & distinct in production.
+- oversight_public_key (`Option<String>`): Definition: 32-byte hex-encoded Ed25519 verifying key (`OVERSIGHT_PUBLIC_KEY`) used to verify cryptographically signed oversight decisions (mandatory in production).
 Return Value: N/A
 Side Effects: N/A
 Failure Conditions: N/A
@@ -556,8 +556,8 @@ Implementation Hook: `ResourceHub::knowledge_store` / `routes::knowledge`
 ### Kill Switch
 [Tier 3: Security]
 Type: Terminology
-Purpose: An emergency intervention mechanism that immediately halts all active agent thinking and execution loops and rejects pending oversight requests.
-Implementation Hook: `POST /v1/engine/kill` / `routes::engine_control::kill_agents`
+Purpose: An admin-gated emergency intervention mechanism (`RequireAdmin`) that immediately halts all active agent thinking and execution loops, durably latches `dispatch_paused: true` until `POST /v1/engine/resume`, and rejects pending oversight requests.
+Implementation Hook: `POST /v1/engine/kill` / `routes::engine_control::kill_agents_admin` (paired mobile halt: `POST /v1/remote/agents/halt` / `kill_agents`)
 
 ### Master Passphrase
 [Tier 3: Security]
@@ -596,7 +596,7 @@ Implementation Hook: `execution/parity_guard.py`
 ### Private Swarm Environment
 [Tier 1: Operator]
 Type: Terminology
-Purpose: The secure, local-first execution environment where virtual agents run tools, process documents, and interact with LLMs without external data leaks.
+Purpose: The local-first execution environment where virtual agents run tools, process documents, and interact with local Ollama endpoints or operator-configured providers under zero-trust governance (enforce host/network firewall rules when a zero-egress air gap is required).
 Implementation Hook: `AppState` / `AgentRunner`
 
 ### Project Workspace
@@ -666,7 +666,7 @@ Implementation Hook: `prepare_transaction` / `commit_transaction` / `rollback_tr
 [Tier 3: Security]
 Type: Standard
 Purpose: International data integrity guidelines (Attributable, Legible, Contemporaneous, Original, Accurate, Complete, Consistent, Enduring, Available) enforced across the engine telemetry streams.
-Implementation Hook: `server-rs/src/security/audit.rs`
+Implementation Hook: `server-rs/src/security/audit/`
 
 ### GxP
 [Tier 3: Security]

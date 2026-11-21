@@ -3,7 +3,7 @@ title: "Network Boundaries"
 tier: "3"
 status: "reviewed"
 version: "1.1.464"
-last-verified: "2026-11-02"
+last-verified: "2026-11-20"
 network-badge: "optional"
 risk-tags:
   - "RISK: HIGH"
@@ -62,28 +62,34 @@ To expose the engine to your local network (e.g., for multi-machine access), cha
 
 | Setting | Default | Description |
 |---------|---------|-------------|
-| `PRIVACY_MODE` [RISK: HIGH] | `false` | When `true`, runner model selection excludes cloud model slots. This is not a general egress block. |
+| `PRIVACY_MODE` [RISK: HIGH] | `false` | When `true`, runner model selection excludes cloud model slots and `/v1/engine/live-voice` cloud streaming is blocked (`403 Forbidden`). Not a general host egress block. |
 
-When global or per-cluster Privacy Mode is active, runner model selection uses an available local endpoint; if none is available, the runner does not dispatch that cloud model call. The direct MCP execution route has a separate global-mode check for selected tool names containing `google`, `openai`, or `anthropic`; it does not block arbitrary network tools or egress.
+When global or per-cluster Privacy Mode is active, runner model selection uses an available local endpoint; if none is available, the runner does not dispatch that cloud model call. In addition, `/v1/engine/live-voice` (Gemini Live WebSocket proxy) rejects upgrades with `403 Forbidden` and disconnects active sessions when Privacy Shield is enabled (`server-rs/src/routes/ws/live.rs`). The direct MCP execution route has a separate global-mode check for selected tool names containing `google`, `openai`, or `anthropic`; it does not block arbitrary network tools or egress.
 
-The global privacy monitor also sends periodic HTTP `HEAD` reachability probes to `https://www.google.com` and `https://10.0.0.1` (the latter appears twice in its canary list) while global Privacy Mode is on. It reports a reachable canary but does not prevent the request or block other traffic. Therefore the Privacy Shield alone does not provide an air gap.
+The global privacy monitor also sends periodic HTTP `HEAD` reachability probes to `https://www.google.com` and `https://10.0.0.1` while global Privacy Mode is on. It reports a reachable canary but does not prevent the request or block other traffic. Therefore the Privacy Shield alone does not provide an air gap.
 
 > [!TIP]
-> Enable Privacy Mode to constrain runner model selection to local endpoints. For sensitive data, also verify the selected endpoint and enforce network egress controls at the host or network layer.
+> Enable Privacy Mode to constrain runner model selection to local endpoints and block cloud Live Voice streaming. For sensitive data, also verify the selected endpoint and enforce network egress controls at the host or network layer.
 
 ---
 
-## 5. Network Egress Map
+## 5. Network Egress & Transport Auth Map
 
 This is a non-exhaustive list of network activity. Other configured providers, tools, connectors, and deployment components can also use the network; verify actual egress at the host/network layer.
 
 | Feature | Endpoint | Trigger | Page Reference |
 |---------|----------|---------|---------------|
-| Cloud LLM Inference | Provider endpoints (see [[LLM-Providers|§2]]) | User triggers generation query | [[LLM-Providers]] |
-| Cloud STT (Speech-to-Text) | Cloud STT provider | User starts voice channel with cloud provider | [[Chat-&-Voice|§2]] |
-| Discord Notifications | Discord webhook URL | `DISCORD_WEBHOOK` configured | [[Configuration|§2]] |
-| Template Installation | Git repository URL | Installing swarm template from remote repo | [[Configuration|§9]] |
+| Cloud LLM Inference | Provider endpoints | User triggers generation query | [[LLM-Providers]] |
+| Live Voice Proxy | `generativelanguage.googleapis.com` via `/v1/engine/live-voice` | User starts Live Voice (`bearer.<token>` pre-auth required; blocked `403` in Privacy Mode) | [[Chat-&-Voice]] |
+| Cloud STT / TTS | Configured provider via `/v1/engine/transcribe` & `/v1/engine/speak` | User triggers voice transcription/synthesis | [[Chat-&-Voice]] |
+| Discord Notifications | Discord webhook URL | `DISCORD_WEBHOOK` configured | [[Configuration]] |
+| Template Installation | Git repository URL | Installing swarm template from remote repo | [[Configuration]] |
 | Privacy reachability monitor | `www.google.com`, `10.0.0.1` | Global Privacy Mode is enabled; periodic `HEAD` probes | `server-rs/src/services/privacy.rs` |
+
+### 5.1 WebSocket & Companion Transport Boundaries
+- **Origin Enforcement**: Browser WebSocket upgrades verify the `Origin` header against `ALLOWED_ORIGINS` (`routes/ws/shared.rs::verify_origin`); in production (`TADPOLE_ENV=production`), an empty `ALLOWED_ORIGINS` fails closed and rejects all browser origins.
+- **WebSocket Auth**: `/v1/engine/ws` accepts `Sec-WebSocket-Protocol: bearer.<token>` or post-connect JSON `{"type":"auth","token":"..."}` within 5s (`POST_CONNECT_AUTH_WS_PATHS`). `/v1/engine/live-voice` strictly requires `bearer.<token>` pre-auth.
+- **Companion Signed Requests**: `/v1/remote/*` companion reads/decisions validate Ed25519 signatures over `METHOD:PATH:TIMESTAMP:NONCE` with 5-minute freshness and one-time nonce replay protection (`middleware::paired_device_guard`).
 
 ---
 
@@ -98,7 +104,8 @@ For vault and credential features to function, the browser requires a **Secure C
 | `http://LAN-IP:port` | ❌ No |
 | `https://LAN-IP:port` | ✅ Yes |
 
-`TADPOLE_ALLOW_LOCAL_HTTP` [RISK: HIGH] — default `false`. Bypasses secure HTTPS checks for local development loops only.
+> [!NOTE]
+> `TADPOLE_ALLOW_LOCAL_HTTP` [RISK: HIGH] (default `false`) applies **only** to the Rust backend SSRF guard (`server-rs/src/security/ssrf_guard.rs`) so local HTTP LLM providers (such as Ollama on a LAN host) are allowed during development. It does **not** bypass browser `SubtleCrypto` Secure Context enforcement.
 
 ---
 
@@ -162,13 +169,13 @@ For vault and credential features to function, the browser requires a **Secure C
 
 ---
 
-→ *See [[Vault-&-Credentials|§3]] for secure context implications on the vault.*
-→ *See [[Configuration|§4]] for complete network binding settings.*
-→ *See [[Kill-Switches|§3]] for the client-side Circuit Breaker protecting against backend failures.*
+→ *See [[Vault-&-Credentials]] for secure context implications on the vault.*
+→ *See [[Configuration]] for complete network binding settings.*
+→ *See [[Kill-Switches]] for the client-side Circuit Breaker protecting against backend failures.*
 
 ---
 
-**Complete Lexicon**: For the authoritative technical breakdown, see the main repository [`GLOSSARY.md`](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/docs/GLOSSARY.md). Every `[[Glossary#term|term]]` link on this page resolves to an entry there.
+**Complete Lexicon**: For the authoritative technical breakdown, see the main repository [`GLOSSARY.md`](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/docs/GLOSSARY.md). Every `[[term|Glossary#term]]` link on this page resolves to an entry there.
 
 <!-- Last verified against commit 3eef5c2d on 2026-11-02 -->
 [//]: # (wiki-page: Network-Boundaries)

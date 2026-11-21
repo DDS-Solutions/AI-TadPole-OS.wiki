@@ -3,7 +3,7 @@ title: "Installation"
 tier: "2"
 status: "verified"
 version: "1.1.464"
-last-verified: "2026-11-02"
+last-verified: "2026-11-20"
 commit: "3eef5c2d"
 network-badge: "required"
 risk-tags:
@@ -33,7 +33,7 @@ This page covers the installation and compilation of Tadpole OS on a local offic
 | Dependency | Version | Install Command |
 |------------|---------|----------------|
 | **Node.js** | 22.22.2+ (22.x), 24.15.0+ (24.x), or 26+ | [nodejs.org](https://nodejs.org/) |
-| **Rust** | 1.75+ | `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \| sh` |
+| **Rust** | 1.91+ (pinned `1.95.0` in Docker/CI) | `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \| sh` |
 | **Python** | 3.10+ | [python.org](https://python.org/) |
 | **Ollama** (optional) | Latest | [ollama.com](https://ollama.com/) |
 
@@ -58,7 +58,7 @@ copy .env.example .env
 ```
 
 > [!IMPORTANT]
-> The `.env` file contains security-sensitive values. Never commit it to version control. See [[Configuration|§1]] for a complete variable reference with risk tags.
+> The `.env` file contains security-sensitive values. Never commit it to version control. Under `TADPOLE_ENV=production`, the engine fails closed at startup unless `NEURAL_TOKEN`, a distinct `NEURAL_ADMIN_TOKEN`, and a 64-hex Ed25519 `OVERSIGHT_PUBLIC_KEY` are configured. See [[Configuration]] for a complete variable reference with risk tags.
 
 ---
 
@@ -103,7 +103,7 @@ cargo build --release --features neural-audio
 cargo build --release --features "vector-memory,neural-audio"
 ```
 
-→ *See [[Configuration|§10]] for the full build feature flag reference.*
+→ *See [[Configuration]] for the full build feature flag reference.*
 
 ---
 
@@ -136,15 +136,23 @@ Open `http://localhost:5173` in your browser. The **Engine Status** in the `Page
 
 ## 5. Docker Installation (Alternative)
 
-Tadpole OS provides Docker support for containerized deployments:
+Tadpole OS provides a pinned multi-stage `Dockerfile` (`node:24.15.0-slim`, `rust:1.95.0-bookworm`, `debian:bookworm-slim` runtime) and a hardened `docker-compose.yml` stack (`cap_drop: [ALL]`, pinned observability images).
 
-**[Command] Start Containers**
+Before running `docker compose up -d`:
+1. Ensure `.env` defines distinct `NEURAL_TOKEN`, `NEURAL_ADMIN_TOKEN`, 64-hex `OVERSIGHT_PUBLIC_KEY`, and `GF_ADMIN_PASSWORD`.
+2. Create `.secrets/prometheus-token` containing the active `NEURAL_TOKEN` (without `Bearer ` prefix).
+
+**[Command] Build Locally or Start Compose Stack**
 ```powershell
-docker compose up --build
+# Optional: build a local image from Dockerfile
+docker build -t ghcr.io/dds-solutions/ai-tadpole-os:local .
+
+# Start the pinned engine + Prometheus/Grafana/Jaeger stack
+docker compose up -d
 ```
 
 > [!NOTE]
-> The `Dockerfile` and `docker-compose.yml` in the project root configure the full stack. See the main repository for Docker-specific environment variable overrides.
+> `docker-compose.yml` pulls the pinned image tag `ghcr.io/dds-solutions/ai-tadpole-os:${TADPOLE_IMAGE_TAG:-v1.1.464}` (set `TADPOLE_IMAGE_TAG=local` to run a locally built image).
 
 ---
 
@@ -165,8 +173,8 @@ OLLAMA_HOST=http://localhost:11434
 
 `OLLAMA_HOST` [RISK: MEDIUM] — Default: `http://localhost:11434`. The engine auto-discovers available models on this endpoint.
 
-→ *See [[LLM-Providers|§3]] for complete provider configuration.*
-→ *See [[Updates-&-Backups|§1]] for backup paths after installation.*
+→ *See [[LLM-Providers]] for complete provider configuration.*
+→ *See [[Updates-&-Backups]] for backup paths after installation.*
 
 ---
 
@@ -200,7 +208,7 @@ To override the data directory for a source-built bundle, use an absolute path b
 TADPOLE_DATA_DIR="/your/custom/path" /Applications/AI-Tadpole-OS.app/Contents/MacOS/tadpole-os
 ```
 
-Directory creation or permission failures stop startup. A missing `HOME` requires an explicit override; the shell does not fall back to the app bundle. See the [deployment guide](../../DEPLOYMENT_GUIDE.md#build-macos-universal-bundle-dmg) for artifact checks and native validation requirements.
+Directory creation or permission failures stop startup. A missing `HOME` requires an explicit override; the shell does not fall back to the app bundle. See the [deployment guide](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/docs/DEPLOYMENT_GUIDE.md#build-macos-universal-bundle-dmg) for artifact checks and native validation requirements.
 
 ### 7.3 Build macOS Universal from Source
 

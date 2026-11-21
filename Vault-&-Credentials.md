@@ -3,7 +3,7 @@ title: "Vault & Credentials"
 tier: "3"
 status: "reviewed"
 version: "1.1.464"
-last-verified: "2026-11-02"
+last-verified: "2026-11-20"
 network-badge: "required"
 risk-tags:
   - "RISK: HIGH"
@@ -19,14 +19,15 @@ All external API connections use the client-side **`use_vault_store`** framework
 
 ---
 
-## 1. Encryption Architecture
+## 1. Encryption Architecture & Dual-Token Browser Auth
 
 | Property | Value | Source |
 |----------|-------|--------|
-| **Key Derivation** | PBKDF2 | `crypto.worker.ts` |
+| **Key Derivation** | PBKDF2-HMAC-SHA256 (**600,000 iterations**) | `src/utils/crypto-core.ts` / `crypto.worker.ts` |
 | **Cipher** | AES-256-GCM | `crypto.worker.ts` via `SubtleCrypto` |
 | **Storage Location** | Browser `localStorage` | Key: `tadpole-vault-secrets` |
 | **Encryption Engine** | Background Web Worker | `crypto.worker.ts` |
+| **Engine API Tokens (`use_settings_store`)** | `tadpole_os_api_key` (`NEURAL_TOKEN`) & Step-Up `tadpole_os_admin_key` (`NEURAL_ADMIN_TOKEN`) | Strictly **in-memory only** — blanked in `partialize`, never written to `localStorage` |
 
 > [!IMPORTANT]
 > - Keys are decrypted **only in memory** during active runs.
@@ -42,13 +43,17 @@ All external API connections use the client-side **`use_vault_store`** framework
 
 The vault automatically locks after **30 minutes** of inactivity, clearing the master key from memory.
 
-### 2.2 Cross-Tab Sync
+### 2.2 Cross-Tab Lock Sync
 
-The vault uses a `BroadcastChannel` (`tadpole-vault-sync`) to synchronize unlock state across all open browser tabs. Unlocking in one tab unlocks all others.
+The vault uses a `BroadcastChannel` (`tadpole-vault-sync`) to synchronize **LOCK** events across all open browser tabs (`src/stores/vault_store.ts`). Master key material is **never** transmitted over `BroadcastChannel`: locking (or resetting) the vault in one tab immediately locks all other tabs, while unlocking in one tab does **not** unlock other tabs.
 
 ### 2.3 Crypto Offloading
 
 All encryption/decryption is performed inside a background **Web Worker** (`crypto.worker.ts`), preventing UI lag on large key operations.
+
+### 2.4 Dual-Token RBAC & In-Memory Step-Up Admin Token
+
+In production (`TADPOLE_ENV=production`), the engine mandates distinct operational (`NEURAL_TOKEN`) and administrative (`NEURAL_ADMIN_TOKEN`) tokens (`RequireAdmin` returns `403 Forbidden` to deploy tokens). In **Settings → Engine Connection**, operators can enter an optional **Step-Up Administrative Token** (`tadpole_os_admin_key`). Both `tadpole_os_api_key` and `tadpole_os_admin_key` are stripped in Zustand `partialize` (never persisted to `localStorage`); `BaseApiService` automatically uses `tadpole_os_admin_key` only on admin-gated routes while keeping routine requests on `tadpole_os_api_key`.
 
 ---
 
@@ -60,13 +65,11 @@ The vault uses the browser's standard **SubtleCrypto API**, requiring a **Secure
 |---------------|-----------------|-------|
 | `localhost` | ✅ Yes | Secure by default |
 | `127.0.0.1` | ✅ Yes | Secure by default |
-| `http://192.168.x.x:5173` | ❌ No | Plain HTTP on LAN — `SubtleCrypto` disabled |
+| `http://192.168.x.x:5173` | ❌ No | Plain HTTP on LAN — `SubtleCrypto` disabled by the browser |
 | `https://192.168.x.x:5173` | ✅ Yes | HTTPS required for remote access |
 
 > [!IMPORTANT]
-> **HTTPS is required** for remote vault access. Never access the vault over plain HTTP on a LAN IP address.
-
-The `TADPOLE_ALLOW_LOCAL_HTTP` [RISK: HIGH] env var can bypass this check for development purposes only.
+> **HTTPS is required** for remote vault access. Never access the vault over plain HTTP on a LAN IP address. Note that `TADPOLE_ALLOW_LOCAL_HTTP` applies **only** to the Rust backend's SSRF guard for local LLM provider URLs (`server-rs/src/security/ssrf_guard.rs`) and cannot bypass the browser's `SubtleCrypto` Secure Context requirement.
 
 ---
 
@@ -146,13 +149,13 @@ The `TADPOLE_ALLOW_LOCAL_HTTP` [RISK: HIGH] env var can bypass this check for de
 > [!IMPORTANT]
 > **Browser credential storage has a local boundary.** The vault store persists encrypted configuration in browser storage and shares lock state across tabs. The master passphrase is used by the browser-side key handling. This does not guarantee that credentials or prompts remain local when a configured provider or integration is used; review each outbound request path and use host/network controls for broader egress restrictions.
 
-→ *See [[LLM-Providers|§2.1]] for the data path when API keys are used for cloud provider calls.*
-→ *See [[Network-Boundaries|§5]] for network egress boundary rules.*
-→ *See [[Configuration|§1]] for secrets & authentication environment variables.*
+→ *See [[LLM-Providers]] for the data path when API keys are used for cloud provider calls.*
+→ *See [[Network-Boundaries]] for network egress boundary rules.*
+→ *See [[Configuration]] for secrets & authentication environment variables.*
 
 ---
 
-**Complete Lexicon**: For the authoritative technical breakdown, see the main repository [`GLOSSARY.md`](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/docs/GLOSSARY.md). Every `[[Glossary#term|term]]` link on this page resolves to an entry there.
+**Complete Lexicon**: For the authoritative technical breakdown, see the main repository [`GLOSSARY.md`](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/docs/GLOSSARY.md). Every `[[term|Glossary#term]]` link on this page resolves to an entry there.
 
 <!-- Last verified against commit 3eef5c2d on 2026-11-02 -->
 [//]: # (wiki-page: Vault-&-Credentials)

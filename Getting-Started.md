@@ -3,7 +3,7 @@ title: "Getting Started"
 tier: "1"
 status: "verified"
 version: "1.1.464"
-last-verified: "2026-11-02"
+last-verified: "2026-11-20"
 commit: "3eef5c2d"
 network-badge: "required"
 risk-tags:
@@ -39,14 +39,14 @@ Before starting, ensure you have the following installed on your office computer
 | Requirement | Minimum Version | Purpose |
 |-------------|----------------|---------|
 | **Node.js** | 22.22.2+ (22.x), 24.15.0+ (24.x), or 26+ | Frontend build and test tooling |
-| **Rust** | 1.75+ | Backend engine compilation |
+| **Rust** | 1.91+ (`1.95.0` pinned in Docker/CI) | Backend engine compilation |
 | **Python** | 3.10+ | Execution scripts and parity checks |
 | **Ollama** (optional) | Latest | Local LLM inference (fully offline) |
 
 > [!TIP]
 > To run inference through local hardware, install **Ollama** and download a model such as `llama3:8b`. This routes model inference to that local endpoint; other engine features, integrations, and the global privacy monitor may still use the network. Apply host/network egress controls for an offline deployment.
 
-→ *See [[Installation|§2]] for detailed compilation and dependency steps.*
+→ *See [[Installation]] for detailed compilation and dependency steps.*
 
 ---
 
@@ -77,7 +77,7 @@ The dashboard opens at `http://localhost:5173` by default.
 
 ### 2.3 Verify Connection
 
-Once both services are running, open your browser to `http://localhost:5173`. The **Engine Status** indicator in the `PageHeader` should show **🟢 ONLINE**, confirming the frontend is connected to the backend via WebSocket.
+Once both services are running, open your browser to `http://localhost:5173`, configure your `NEURAL_TOKEN` (and optional in-memory **Step-Up Administrative Token** if using a distinct `NEURAL_ADMIN_TOKEN`) under **Settings → Engine Connection**, and verify the **Engine Status** indicator in the `PageHeader` shows **🟢 ONLINE** (connected via `/v1/engine/ws` using post-connect `{"type":"auth"}` handshake).
 
 ---
 
@@ -92,7 +92,7 @@ The Tadpole OS dashboard is a multi-tab, multi-context interface:
 5. **Docs Tab**: Access to embedded documentation and knowledge bases.
 6. **Settings Tab**: Configure providers, profiles, and system parameters.
 
-→ *See [[Dashboard-Guide|§1.1]] for a complete breakdown of every interactive element.*
+→ *See [[Dashboard-Guide]] for a complete breakdown of every interactive element.*
 
 ### 3.1 Tab Navigation Anchors
 
@@ -108,39 +108,39 @@ The Tadpole OS dashboard is a multi-tab, multi-context interface:
 ## 4. Running Your First Project
 
 ### Step 1: Configure a Provider
-Navigate to **Settings → Model Manager** and unlock the [[Glossary#secure-credentials-vault|Secure Credentials Vault]] by entering a master passphrase. See [[LLM-Providers|§1.1]] for the vault visual reference anchors. Add at least one LLM provider:
+Navigate to **Settings → Model Manager** and unlock the [[Secure Credentials Vault|Glossary#secure-credentials-vault]] by entering a master passphrase. See [[LLM-Providers]] for the vault visual reference anchors. Add at least one LLM provider:
 - **Local (Ollama)**: Set `OLLAMA_HOST` [RISK: MEDIUM] to `http://localhost:11434` (default).
 - **Cloud (OpenAI, Anthropic, etc.)**: Enter the API key for your chosen provider.
 
 > [!IMPORTANT]
-> Cloud providers require a network connection. Prompt payloads and decrypted API tokens are sent directly to the provider endpoint. See [[LLM-Providers|§2.1]] for the complete list of supported providers and their data paths.
+> Cloud providers require a network connection. Prompt payloads and decrypted API tokens are sent directly to the provider endpoint. See [[LLM-Providers]] for the complete list of supported providers and their data paths.
 
 ### Step 2: Create a Virtual Employee
-Navigate to **Settings → Agent Configuration** and create a new agent profile. See [[Virtual-Employees|§1]] for Agent Configuration Panel visual reference anchors:
+Navigate to **Settings → Agent Configuration** and create a new agent profile. See [[Virtual-Employees]] for Agent Configuration Panel visual reference anchors:
 - **Name**: e.g., "Support Analyst"
 - **Model**: Select your configured LLM (e.g., `llama3:8b` via Ollama).
 - **Budget**: Set a spending cap (default: `$1.00` USD per agent, configurable via `DEFAULT_AGENT_BUDGET_USD` [RISK: MEDIUM]).
 
-→ *See [[Virtual-Employees|§1]] for advanced profile tuning.*
+→ *See [[Virtual-Employees]] for advanced profile tuning.*
 
 ### Step 3: Create a Project Workspace
-Navigate to **Workspaces** and create a new project folder (see [[Projects-&-Missions|§1]] for project creation wizard visual reference anchors):
+Navigate to **Workspaces** and create a new project folder (see [[Projects-&-Missions]] for project creation wizard visual reference anchors):
 - **Name**: e.g., "Customer Feedback Q2"
 - **Folder Path**: Select a local directory containing your business documents (e.g., `reviews.csv`).
 - **Assign Agent**: Attach your "Support Analyst" to this workspace.
 
 ### Step 4: Issue a Directive
-Open the [[Chat-&-Voice|SovereignChat]] panel and type:
+Open the [[SovereignChat|Chat-&-Voice]] panel and type:
 
 ```
 Analyze reviews.csv, group them into categories, and write a summary report.txt in the same directory.
 ```
 
 ### Step 5: Approve Actions
-The agent will request permission to read files. Approve the `read_file` action in the **Oversight Queue** on the [[Approvals-&-Quotas|Oversight]] page. See [[Approvals-&-Quotas|§1]] for Oversight Queue visual reference anchors.
+The agent will request permission to read files. Approve the `read_file` action in the **Oversight Queue** on the [[Oversight|Approvals-&-Quotas]] page. See [[Approvals-&-Quotas]] for Oversight Queue visual reference anchors.
 
 ### Step 6: Review Output
-Once the agent completes, review the generated draft on the **Workspaces** page and click **[Button] Approve Draft** (see [[Projects-&-Missions|§5]] for draft approval UI anchors) to merge it into your project folder.
+Once the agent completes, review the generated draft on the **Workspaces** page and click **[Button] Approve Draft** (see [[Projects-&-Missions]] for draft approval UI anchors) to merge it into your project folder.
 
 ---
 
@@ -152,7 +152,7 @@ Once the agent completes, review the generated draft on the **Workspaces** page 
 | `[Shortcut: 1-6]` | Quick-navigate to tabs (Dashboard, Org Chart, Standups, Workspaces, Docs, Settings) |
 
 > [!NOTE]
-> Keyboard shortcuts are active only when no input fields are focused. Cited in [useLayoutNavigation.ts:L51-83](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/src/hooks/layout/useLayoutNavigation.ts#L51-L83).
+> Keyboard shortcuts are active only when no input fields are focused. Cited in [useLayoutNavigation.ts:L51-83](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/src/hooks/layout/useLayoutNavigation.ts#L51-L83).
 
 ---
 
@@ -170,7 +170,7 @@ Once the agent completes, review the generated draft on the **Workspaces** page 
 
 ---
 
-**Complete Lexicon**: For the authoritative technical breakdown, see the main repository [`GLOSSARY.md`](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/docs/GLOSSARY.md). Every `[[Glossary#term|term]]` link on this page resolves to an entry there.
+**Complete Lexicon**: For the authoritative technical breakdown, see the main repository [`GLOSSARY.md`](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/docs/GLOSSARY.md). Every `[[term|Glossary#term]]` link on this page resolves to an entry there.
 
 <!-- Last verified against commit 3eef5c2d on 2026-11-02 -->
 [//]: # (wiki-page: Getting-Started)

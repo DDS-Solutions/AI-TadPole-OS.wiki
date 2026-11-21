@@ -3,7 +3,7 @@ title: "Virtual Employees"
 tier: "2"
 status: "verified"
 version: "1.1.464"
-last-verified: "2026-11-02"
+last-verified: "2026-11-20"
 commit: "3eef5c2d"
 network-badge: "none"
 risk-tags:
@@ -91,7 +91,7 @@ The primary interface for designing custom virtual employee profiles.
 
 ### 1.4 Reasoning Engine (Mythos)
 
-Tune the agent's internal monologue and reasoning settings (verified in [`ModelSlotConfig.tsx:L134-164`](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/src/components/agent-config/ModelSlotConfig.tsx#L134-L164)):
+Tune the agent's internal monologue and reasoning settings (verified in [`ModelSlotConfig.tsx:L134-164`](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/src/components/agent-config/ModelSlotConfig.tsx#L134-L164)):
 
 - **[Slider] Reasoning Depth**
   - *Default state*: `1` turn.
@@ -111,12 +111,12 @@ Tune the agent's internal monologue and reasoning settings (verified in [`ModelS
 
 ## 2. Agent Authority Hierarchy
 
-Agents operate within a strict authority hierarchy (defined in [[Glossary#roleauthoritylevel|RoleAuthorityLevel]]):
+Agents operate within a strict authority hierarchy (defined in [[RoleAuthorityLevel|Glossary#roleauthoritylevel]]):
 
 | Level | Role | Capabilities |
 |-------|------|-------------|
 | **Executive** | CEO, Overlord | Strategic oversight and delegation across all departments |
-| **Management** | [[Glossary#department-lead|Department Lead]] (formerly Alpha Node) | Tactical coordination, sub-agent recruitment, report compilation |
+| **Management** | [[Department Lead|Glossary#department-lead]] (formerly Alpha Node) | Tactical coordination, sub-agent recruitment, report compilation |
 | **Specialist** | Standard task executor | Individual tool execution within assigned scope |
 | **Observer** | Read-only auditor | Monitoring and reporting only, no write operations |
 
@@ -126,7 +126,7 @@ Agents operate within a strict authority hierarchy (defined in [[Glossary#roleau
 
 Each agent operates within strict boundaries:
 
-- **Workspace Root**: The `env.workspace_root` field in [[Glossary#runcontext|RunContext]] defines the sandbox directory for file operations.
+- **Workspace Root**: The `env.workspace_root` field in [[RunContext|Glossary#runcontext]] defines the sandbox directory for file operations.
 - **Filesystem Adapter**: A zero-trust adapter (`FilesystemAdapter`) restricts path traversals to prevent escaping the sandbox.
 - **Allowed Files**: Optional whitelist constraints can limit which specific files an agent can access.
 - **Safe Mode**: When `safe_mode` is enabled, hazardous commands/actions require explicit user confirmation.
@@ -137,30 +137,30 @@ Each agent operates within strict boundaries:
 
 Agents can be equipped with custom capabilities:
 
-- **Skills**: Custom script files registered to the agent. Skill manifests are stored in `data/skills/*.json` and validated by [[Parity-Guard|Parity Guard]].
+- **Skills**: Custom script files registered to the agent. Skill manifests are stored in `data/skills/*.json` and validated by [[Parity Guard|Parity-Guard]].
 - **Workflows**: SOP (Standard Operating Procedure) files placed in `data/workflows/` that enforce step-by-step execution rules.
 - **MCP Tools**: External tools exposed by active Model Context Protocol servers.
 
-→ *See [[RAG-&-Memory|§3]] for how SOPs are registered and enforced.*
-→ *See [[Approvals-&-Quotas|§1]] for oversight queue configuration per agent.*
+→ *See [[RAG-&-Memory]] for how SOPs are registered and enforced.*
+→ *See [[Approvals-&-Quotas]] for oversight queue configuration per agent.*
 
 ---
 
 ## 5. Swarm Depth & Delegation
 
-The [[Glossary#department-lead|Department Lead]] can recruit sub-agents to handle specialized subtasks. Delegation is controlled by:
+The [[Department Lead|Glossary#department-lead]] can recruit sub-agents to handle specialized subtasks. Delegation is controlled by:
 
 | Setting | Default | Description |
 |---------|---------|-------------|
 | `MAX_SWARM_DEPTH` [RISK: MEDIUM] | `5` | Hard limit on recursive agent-spawning depth. |
-| `MAX_AGENTS` [RISK: MEDIUM] | `50` | Registry limit for maximum concurrent agent identities. Code default is `50` (defined in [state/mod.rs:L547-551](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/server-rs/src/state/mod.rs#L547-L551)). `.env.example` ships `100`. |
+| `MAX_AGENTS` [RISK: MEDIUM] | `50` | Registry limit for maximum concurrent agent identities (code default `50` in [state/mod.rs:L267-271](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/server-rs/src/state/mod.rs#L267-L271); `.env.example` ships `50`). |
 
 > [!TIP]
 > **Recommended Max Depth**: 3 for standard office hardware. Deeper delegation increases memory usage and latency. The absolute maximum is 5.
 
 ---
 
-**Complete Lexicon**: For the authoritative technical breakdown, see the main repository [`GLOSSARY.md`](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/docs/GLOSSARY.md). Every `[[Glossary#term|term]]` link on this page resolves to an entry there.
+**Complete Lexicon**: For the authoritative technical breakdown, see the main repository [`GLOSSARY.md`](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/docs/GLOSSARY.md). Every `[[term|Glossary#term]]` link on this page resolves to an entry there.
 
 <!-- Last verified against commit 3eef5c2d on 2026-11-02 -->
 [//]: # (wiki-page: Virtual-Employees)

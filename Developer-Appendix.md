@@ -3,7 +3,7 @@ title: "Developer Appendix"
 tier: "dev"
 status: "verified"
 version: "1.1.464"
-last-verified: "2026-11-02"
+last-verified: "2026-11-20"
 commit: "3eef5c2d"
 network-badge: "none"
 risk-tags: ["RISK: MEDIUM"]
@@ -14,7 +14,7 @@ risk-tags: ["RISK: MEDIUM"]
 This appendix is for **core developers and contributors** working on the Tadpole OS codebase (**Plane 1: Codebase Self-Governance** under the target hierarchy in `directives/IDENTITY.md`). It covers architecture, extension points, testing infrastructure, and the current `FR-11` status: the generic runner has an exact department-marker rejection gate, while company-scoped Plane 2 authorization and storage remain pending.
 
 > [!NOTE]
-> This page is a summary reference. For the full architectural specification, see [`ARCHITECTURE.md`](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/docs/ARCHITECTURE.md) in the main repository.
+> This page is a summary reference. For the full architectural specification, see [`ARCHITECTURE.md`](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/docs/ARCHITECTURE.md) in the main repository.
 
 ---
 
@@ -31,7 +31,7 @@ Tadpole OS follows a **4-Pillar** architecture:
 
 ### 1.1 State Architecture (`AppState`)
 
-The [[Glossary#appstate|AppState]] struct (`server-rs/src/state/mod.rs`) is the central coordination hub, containing five sub-hubs and global session context:
+The [[AppState|Glossary#appstate]] struct (`server-rs/src/state/mod.rs`) is the central coordination hub, containing five sub-hubs and global session context:
 
 ```
 AppState
@@ -60,8 +60,10 @@ server-rs/
 │   ├── router.rs          # Axum route definitions (Gateway Pillar, 140+ endpoints)
 │   ├── state/             # AppState and Hub definitions (hubs/, init/, mock.rs)
 │   ├── routes/            # HTTP & WebSocket handler implementations
+│   │   ├── backup.rs      # Admin-gated TADPOLE_SNAP_V2 encrypted backups
 │   │   ├── business.rs    # Mock SMB Digital Twin endpoints
-│   │   ├── missions.rs    # Mission Flight Recorder & Run History
+│   │   ├── missions/      # Mission Flight Recorder & Run History (mod, catalog, dossier, pins)
+│   │   ├── remote.rs      # Companion QR pairing & Ed25519 remote oversight
 │   │   └── ...
 │   ├── agent/             # Core agent execution & swarm orchestration
 │   │   ├── runner/        # Execution loop, tool dispatcher, prompt synthesis
@@ -88,13 +90,13 @@ server-rs/
 └── migrations/            # SQLx migration scripts
 ```
 
-### 2.2 Route Registration
+### 2.2 Route Registration & Dual-Token RBAC
 
-All routes are nested under `/v1` in `create_router()`. The Parity Guard (`execution/parity_guard.py`) validates that every `/v1` route in `router.rs` has a corresponding documented entry in `docs/openapi.yaml` and `docs/API_REFERENCE.md`.
+All API routes are nested under `/v1` (and `/a2a/v1` for the outward gateway) in `create_router()`. `middleware/auth.rs` enforces dual-token RBAC (`NEURAL_TOKEN` → `AuthenticatedRole::Deploy` vs `NEURAL_ADMIN_TOKEN` → `AuthenticatedRole::Admin`, with `RequireAdmin` returning `403 Forbidden` to deploy tokens), WebSocket auth (`POST_CONNECT_AUTH_WS_PATHS` scoped to `/v1/engine/ws`, `bearer.<token>` pre-auth required on `/v1/engine/live-voice`), and cross-platform bunker deployment (`scripts/deploy-bunker-{1,2}.ps1` on Windows, `.sh` on Unix). The Parity Guard (`execution/parity_guard.py`) validates route parity against `docs/openapi.yaml`.
 
 ### 2.3 Error Handling
 
-The engine uses RFC 9457 compliant [[Glossary#problemdetails|ProblemDetails]] for all API error responses, with unified error types via [[Glossary#apperror|AppError]] mapped in `docs/ERROR_REGISTRY.json`.
+The engine uses RFC 9457 compliant [[ProblemDetails|Glossary#problemdetails]] for all API error responses, with unified error types via [[AppError|Glossary#apperror]] mapped in `docs/ERROR_REGISTRY.json`.
 
 ---
 
@@ -111,8 +113,10 @@ The engine uses RFC 9457 compliant [[Glossary#problemdetails|ProblemDetails]] fo
 | `use_department_store` | `src/stores/department_store.ts` | Swarm department hierarchies & `FR-11` permission boundaries |
 | `use_security_store` | `src/stores/security_store.ts` | Zero-Trust policy enforcement, kill-switches, and audit log |
 | `use_trace_store` | `src/stores/trace_store.ts` | Mission Flight Recorder waterfall traces & pulse telemetry |
-| `useLayoutNavigation` | `src/hooks/useLayoutNavigation.ts` | Multi-tab navigation and global keyboard shortcuts |
-| `useSwarmTelemetry` | `src/components/useSwarmTelemetry.ts` | Decoupled 10Hz socket telemetry, sliding window buffer, and simulation reheat |
+| `use_settings_store` | `src/stores/settings_store.ts` | Engine connection URL, in-memory `tadpole_os_api_key` & Step-Up `tadpole_os_admin_key` (never persisted to `localStorage`) |
+| `BaseApiService` | `src/api/service/base-api-service.ts` | Authenticated HTTP client with route-aware `requires_admin_token()` elevation |
+| `useLayoutNavigation` | `src/hooks/layout/useLayoutNavigation.ts` | Multi-tab navigation and global keyboard shortcuts |
+| `useSwarmTelemetry` | `src/components/Swarm_Visualizer.tsx` | Decoupled 10Hz socket telemetry, sliding window buffer, and simulation reheat |
 | `useCognitionCapabilities` | `src/components/agent-config/CognitionSection.tsx` | Isolated capability store subscriptions for agent cognitive configuration |
 | `useAgentConfig` | `src/components/agent-config/useAgentConfig.ts` | Consolidated agent configuration form state and mutation dispatchers |
 
@@ -132,7 +136,7 @@ The engine uses RFC 9457 compliant [[Glossary#problemdetails|ProblemDetails]] fo
 Skills follow the **`agentskills.io`** open specification:
 - **Location**: `.agent/skills/<skill-name>/SKILL.md` (progressive disclosure: L1 YAML frontmatter, L2 instructions, L3 references).
 - **Execution**: Deterministic scripts live in `execution/` or `scripts/`.
-- Manifest definitions in `data/skills/` are validated against their script targets by [[Parity-Guard|Parity Guard]].
+- Manifest definitions in `data/skills/` are validated against their script targets by [[Parity Guard|Parity-Guard]].
 
 ### 4.2 Model Context Protocol (MCP) Integration
 
@@ -185,7 +189,16 @@ Tadpole OS enables agents to pay peer agents for invoking sub-tasks:
 ### 5.1 Verification Commands
 
 ```powershell
-# Active Documentation Guard (ADG v2) integrity verification
+# Plane 1 pre-flight fast-gate (TS, Rust, ADG v2, Invariants, Parity Guard)
+npm run check:plane1
+npm run check:plane1:fast
+
+# Plane 1 worktree sandbox & read-only observation mode
+npm run plane1:sandbox -- create <slug>
+npm run plane1:observe
+
+# Clean-code diff ratchet & ADG v2 verification
+npm run lint:clean:diff
 npm run adg:verify
 
 # Machine-maintained witness test suite
@@ -236,7 +249,7 @@ For non-trivial code changes, use the scriptable Tree-sitter symbol graph to ins
 
 ```powershell
 # Pre-refactor blast radius check
-npm run graph:blast:guard -- --path server-rs/src/routes/missions.rs
+npm run graph:blast:guard -- --path server-rs/src/routes/missions/mod.rs
 
 # Lookup symbol callers and callees
 npm run graph:lookup -- --name SymbolName
@@ -271,7 +284,7 @@ See [`CLI_TOOLS.md`](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/do
 
 ---
 
-**Complete Lexicon**: For the authoritative technical breakdown, see the main repository [`GLOSSARY.md`](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/docs/GLOSSARY.md). Every `[[Glossary#term|term]]` link on this page resolves to an entry there.
+**Complete Lexicon**: For the authoritative technical breakdown, see the main repository [`GLOSSARY.md`](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/docs/GLOSSARY.md). Every `[[term|Glossary#term]]` link on this page resolves to an entry there.
 
 <!-- Last verified against commit 3eef5c2d on 2026-11-02 -->
 [//]: # (wiki-page: Developer-Appendix)

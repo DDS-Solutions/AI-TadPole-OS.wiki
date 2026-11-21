@@ -3,7 +3,7 @@ title: "Daily Workflows"
 tier: "1"
 status: "verified"
 version: "1.1.464"
-last-verified: "2026-11-02"
+last-verified: "2026-11-20"
 commit: "3eef5c2d"
 network-badge: "optional"
 risk-tags:
@@ -12,7 +12,10 @@ risk-tags:
 
 # 📅 Daily Workflows
 
-This page provides step-by-step, real-world workflow examples tailored for Small & Medium Business (SMB) operations. Each workflow demonstrates how to use AI-Tadpole-OS to complete a common office task.
+This page provides step-by-step **synthetic preview walkthroughs** tailored for Small & Medium Business (SMB) operations.
+
+> [!IMPORTANT]
+> **Plane 2 / FR-11 Preview Boundary**: Per `directives/IDENTITY.md`, company-scoped Plane 2 storage, authorization, and live customer execution remain pending. Use synthetic inputs (e.g., `Mock-1-Product` / `Mock-2-Service` in `/smb-practice`) and stop business workflows at preview; do not import live customer PII into the generic runner.
 
 ---
 
@@ -22,15 +25,15 @@ This page provides step-by-step, real-world workflow examples tailored for Small
 
 ### Steps
 
-1. **Configure Your Team**: Create a "Support Analyst" agent (see [[Virtual-Employees|§1]] for setup anchors) using a local model (Ollama + Llama-3-8B) to keep customer data local and private.
+1. **Configure Your Team**: Create a "Support Analyst" agent (see [[Virtual-Employees]] for setup anchors) using a local model (Ollama + Llama-3-8B) to keep customer data local and private.
 2. **Setup the Project Workspace**: Place your customer review spreadsheet (`reviews.csv`) in your designated project folder.
-3. **Issue Directive**: Type in [[Chat-&-Voice|SovereignChat]]:
+3. **Issue Directive**: Type in [[SovereignChat|Chat-&-Voice]]:
    > *"Analyze reviews.csv, group them into categories, and write a summary report.txt in the same directory."*
-4. **Approve Safe Actions**: Approve the `read_file` request for `reviews.csv` in the [[Approvals-&-Quotas|Oversight Queue]].
+4. **Approve Safe Actions**: Approve the `read_file` request for `reviews.csv` in the [[Oversight Queue|Approvals-&-Quotas]].
 5. **Review Draft**: Once completed, review the generated report draft on your Workspaces page and click **[Button] Approve Draft** to merge it.
 
 > [!TIP]
-> This entire workflow runs without any network egress. All AI processing happens on your local hardware via Ollama.
+> Running inference through Ollama keeps model prompts on local hardware. Because other integrations or the global privacy reachability monitor (`services/privacy.rs`) can still emit traffic, enforce host/network firewall rules whenever a strict zero-egress air gap is required.
 
 ---
 
@@ -42,7 +45,7 @@ This page provides step-by-step, real-world workflow examples tailored for Small
 
 ### Steps
 
-1. **Configure Agent**: Create a "Bookkeeper" agent (see [[Virtual-Employees|§1]]) with a system prompt focused on financial document analysis.
+1. **Configure Agent**: Create a "Bookkeeper" agent (see [[Virtual-Employees]]) with a system prompt focused on financial document analysis.
 2. **Map the Workspace**: Point the project workspace to your `invoices/` directory.
 3. **Issue Directive**:
    > *"Scan all PDF invoices in this folder, extract vendor names and totals, and compile a reconciliation spreadsheet."*
@@ -58,7 +61,7 @@ This page provides step-by-step, real-world workflow examples tailored for Small
 ### Steps
 
 1. **Create Your SOP File**: Write a markdown SOP (e.g., `contract_review_sop.md`) and place it in `data/workflows/`.
-2. **Assign to Agent**: In [[Virtual-Employees|§1]] (Agent Configuration), register the workflow file to your "Legal Reviewer" agent.
+2. **Assign to Agent**: In [[Virtual-Employees]] (Agent Configuration), register the workflow file to your "Legal Reviewer" agent.
 3. **Issue Directive**:
    > *"Review the attached contract draft against our SOP checklist."*
 4. The agent will follow the exact steps defined in the SOP file, checking each item in order, and flag any compliance deviations.
@@ -66,7 +69,7 @@ This page provides step-by-step, real-world workflow examples tailored for Small
 > [!NOTE]
 > SOP files placed in `data/workflows/` are automatically discovered by the engine and can be registered to individual agents via their profile configuration.
 
-→ *See [[RAG-&-Memory|§3]] for details on how SOPs are indexed and enforced.*
+→ *See [[RAG-&-Memory]] for details on how SOPs are indexed and enforced.*
 
 ---
 
@@ -76,7 +79,7 @@ This page provides step-by-step, real-world workflow examples tailored for Small
 
 ### Steps
 
-1. **Configure Agent**: Create a "Brand Reviewer" agent (see [[Virtual-Employees|§1]]) with a system prompt specifying your brand voice guidelines.
+1. **Configure Agent**: Create a "Brand Reviewer" agent (see [[Virtual-Employees]]) with a system prompt specifying your brand voice guidelines.
 2. **Place Documents**: Put the draft posts (`social_posts.md`) in the project workspace.
 3. **Issue Directive**:
    > *"Review social_posts.md for brand voice consistency, grammar, and suggest improvements. Write the revised version as social_posts_reviewed.md."*
@@ -90,9 +93,9 @@ This page provides step-by-step, real-world workflow examples tailored for Small
 
 ### Steps
 
-1. **Issue Global Directive**: In [[Chat-&-Voice|SovereignChat]] with **Global Scope**:
+1. **Issue Global Directive**: In [[SovereignChat|Chat-&-Voice]] with **Global Scope**:
    > *"Each department: summarize your completed tasks from last week. Compile into a single status_report.md."*
-2. The [[Glossary#department-lead|Department Lead]] agent coordinates with all sub-agents, collects summaries, and compiles the final report.
+2. The [[Department Lead|Glossary#department-lead]] agent coordinates with all sub-agents, collects summaries, and compiles the final report.
 3. **Review**: The compiled `status_report.md` appears in the draft queue for your approval.
 
 ---
@@ -110,8 +113,8 @@ All workflows incur token costs when using LLM providers. Use these guidelines t
 > [!TIP]
 > For routine tasks like email categorization or simple document review, a budget of $0.50 per agent run is typically sufficient with local models (which incur $0.00 cloud cost).
 
-→ *See [[Cost-Monitoring|§1]] for real-time token cost monitoring.*
-→ *See [[Configuration|§1]] for the complete environment variable reference.*
+→ *See [[Cost-Monitoring]] for real-time token cost monitoring.*
+→ *See [[Configuration]] for the complete environment variable reference.*
 
 ---
 
@@ -154,7 +157,7 @@ All workflows incur token costs when using LLM providers. Use these guidelines t
 
 ---
 
-**Complete Lexicon**: For the authoritative technical breakdown, see the main repository [`GLOSSARY.md`](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/docs/GLOSSARY.md). Every `[[Glossary#term|term]]` link on this page resolves to an entry there.
+**Complete Lexicon**: For the authoritative technical breakdown, see the main repository [`GLOSSARY.md`](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/docs/GLOSSARY.md). Every `[[term|Glossary#term]]` link on this page resolves to an entry there.
 
 <!-- Last verified against commit 3eef5c2d on 2026-11-02 -->
 [//]: # (wiki-page: Daily-Workflows)

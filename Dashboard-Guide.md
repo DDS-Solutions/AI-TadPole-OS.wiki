@@ -3,7 +3,7 @@ title: "Dashboard Guide"
 tier: "1"
 status: "verified"
 version: "1.1.464"
-last-verified: "2026-11-02"
+last-verified: "2026-11-20"
 commit: "3eef5c2d"
 network-badge: "optional"
 risk-tags:
@@ -52,7 +52,7 @@ Located permanently at the top of the viewport, the Multi-Tab Bar manages your a
 
 A persistent command surface at the top of the page:
 
-- **Engine Status**: Real-time local connection status (**🟢 ONLINE**), synchronized via the `useEngineStatus` hook (defined in [`use_engine_status.ts:L42`](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/src/hooks/use_engine_status.ts#L42)).
+- **Engine Status**: Real-time local connection status (**🟢 ONLINE**), synchronized via the `useEngineStatus` hook (defined in [`use_engine_status.ts:L42`](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/src/hooks/use_engine_status.ts#L42)).
 - **Page-Specific Actions**: Direct action shortcuts (e.g., "Start New Project" when on the Projects tab).
 - **Core Metrics**: High-level telemetry tailored to the active operation.
 
@@ -68,7 +68,7 @@ A persistent command surface at the top of the page:
 | 6 | Settings | Provider config, agent profiles, system parameters |
 
 **Keyboard Shortcuts:**
-- `[Shortcut: Ctrl+K]` or `[Shortcut: Ctrl+/]` — Toggle Command Palette (cited in [`useLayoutNavigation.ts:L51-83`](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/src/hooks/layout/useLayoutNavigation.ts#L51-L83)).
+- `[Shortcut: Ctrl+K]` or `[Shortcut: Ctrl+/]` — Toggle Command Palette (cited in [`useLayoutNavigation.ts:L51-83`](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/src/hooks/layout/useLayoutNavigation.ts#L51-L83)).
 - `[Shortcut: 1-6]` — Quick-navigate to tabs when input fields are out of focus.
 
 ---
@@ -78,7 +78,7 @@ A persistent command surface at the top of the page:
 A real-time telemetry sidebar that visualizes the propagation of data and instructions through your virtual organization.
 
 - **Real-time Feed**: Scrollable timeline of every agent event, tool execution, and system message.
-- **Chain of Command Tracker**: Visualizes the path an instruction took from the [[Glossary#department-lead|Department Lead]] down to the final terminal agent.
+- **Chain of Command Tracker**: Visualizes the path an instruction took from the [[Department Lead|Glossary#department-lead]] down to the final terminal agent.
 - **Payload Panel**: Displays the raw text content of individual agent thoughts and actions.
 
 **Interactive Controls:**
@@ -137,12 +137,12 @@ Exposes structural codebase references and semantic knowledge networks. Accessib
 
 ---
 
-→ *See [[Cost-Monitoring|§1]] for token cost tracking integrated into the dashboard.*
-→ *See [[Kill-Switches|§1.2]] for emergency controls accessible from the dashboard header.*
+→ *See [[Cost-Monitoring]] for token cost tracking integrated into the dashboard.*
+→ *See [[Kill-Switches]] for emergency controls accessible from the dashboard header.*
 
 ---
 
-**Complete Lexicon**: For the authoritative technical breakdown, see the main repository [`GLOSSARY.md`](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/docs/GLOSSARY.md). Every `[[Glossary#term|term]]` link on this page resolves to an entry there.
+**Complete Lexicon**: For the authoritative technical breakdown, see the main repository [`GLOSSARY.md`](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/docs/GLOSSARY.md). Every `[[term|Glossary#term]]` link on this page resolves to an entry there.
 
 <!-- Last verified against commit 3eef5c2d on 2026-11-02 -->
 [//]: # (wiki-page: Dashboard-Guide)

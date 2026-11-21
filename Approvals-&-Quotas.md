@@ -3,7 +3,7 @@ title: "Approvals & Quotas"
 tier: "3"
 status: "reviewed"
 version: "1.1.464"
-last-verified: "2026-11-02"
+last-verified: "2026-11-20"
 network-badge: "none"
 risk-tags:
   - "RISK: HIGH"
@@ -46,13 +46,18 @@ The Oversight Queue displays actions that require explicit confirmation before e
   - *Keyboard shortcut*: `R` (when request card is focused/selected).
   - *Missing in build*: Always present.
 
+### 1.1.1 Administrative Role & Cryptographic Decision Signing
+- **Admin RBAC (`RequireAdmin`)**: `POST /v1/oversight/{id}/decide`, `PUT /v1/oversight/settings`, `PUT /v1/oversight/security/quotas/{entity_id}`, `PUT /v1/oversight/security/missions/{id}/quota`, and `PUT /v1/oversight/security/policies` all require `NEURAL_ADMIN_TOKEN` (browser Step-Up Administrative Token); operational `NEURAL_TOKEN` returns `403 Forbidden`. Submitting `oversight:decision` over WebSocket (`/v1/engine/ws`) likewise requires `AuthenticatedRole::Admin`.
+- **Production Ed25519 Signature Pinning (`ovs:v2`)**: In production (`TADPOLE_ENV=production`), decisions must include a valid Ed25519 signature over canonical `ovs:v2` bytes with ±5 min timestamp freshness and a single-use `nonce`, pinned to `OVERSIGHT_PUBLIC_KEY`.
+- **Android Companion Hardware Biometric Signing**: Paired Android devices submitting `/v1/remote/oversight/decide` unlock their Ed25519 signing key strictly through an `AndroidKeyStore` **RSA-2048 OAEP** `BiometricPrompt.CryptoObject` (`BIOMETRIC_STRONG` only — `setUserAuthenticationRequired(true)`, `setInvalidatedByBiometricEnrollment(true)`).
+
 ### 1.2 Auto-Approve Safe Skills
 
-- `AUTO_APPROVE_SAFE_SKILLS` [RISK: HIGH] — default `true`.
-- When active, automatically permits standard read/search actions, queueing only write or shell tool calls.
+- `AUTO_APPROVE_SAFE_SKILLS` [RISK: HIGH] — default **`false`** (fail-closed by default in `server-rs/src/state/mod.rs` and `.env.example`).
+- When explicitly enabled, automatically permits standard read/search actions while queueing write or shell tool calls.
 
 - **[Toggle] Auto-Approve Safe Skills**
-  - *Default state*: `true` (Enabled).
+  - *Default state*: `false` (Disabled).
   - *Visible location*: Security settings panel on the `Oversight` page.
   - *Observable side effect*: When active, read-only operations bypass the queue.
   - *Keyboard shortcut*: None.
@@ -133,9 +138,9 @@ The dashboard tracks hardware safety and cloud costs in real-time:
 | Setting | Default | Description |
 |---------|---------|-------------|
 | `DEFAULT_AGENT_BUDGET_USD` [RISK: MEDIUM] | `1.0` | Per-agent spending cap in USD |
-| Budget enforcement engine | `SecurityHub::budget_guard` ([sec.rs:L31](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/server-rs/src/state/hubs/sec.rs#L31)) | Persistent budget governance and metering |
+| Budget enforcement engine | `SecurityHub::budget_guard` ([sec.rs:L27](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/server-rs/src/state/hubs/sec.rs#L27)) | Persistent budget governance and metering |
 
-When an agent exceeds its budget, a `BudgetExhausted` error ([[Glossary#runnererror|RunnerError]]) is raised and the mission transitions to `Failed` status.
+When an agent exceeds its budget, a `BudgetExhausted` error ([[RunnerError|Glossary#runnererror]]) is raised and the mission transitions to `Failed` status.
 
 ---
 
@@ -159,7 +164,7 @@ When an agent exceeds its budget, a `BudgetExhausted` error ([[Glossary#runnerer
 
 ## 4. Safe Execution Mode
 
-The **Safe Execution** toggle in [[Chat-&-Voice|SovereignChat]] provides an additional layer of control:
+The **Safe Execution** toggle in [[SovereignChat|Chat-&-Voice]] provides an additional layer of control:
 
 - When enabled (`is_safe_mode = true`), **all** tool executions require explicit approval, regardless of the `AUTO_APPROVE_SAFE_SKILLS` setting.
 - Useful for high-stakes operations like financial document processing or contract editing.
@@ -173,13 +178,13 @@ The **Safe Execution** toggle in [[Chat-&-Voice|SovereignChat]] provides an addi
 
 ---
 
-→ *See [[Kill-Switches|§1]] for emergency controls when oversight is insufficient.*
-→ *See [[Cost-Monitoring|§1]] for detailed token cost tracking.*
-→ *See [[Configuration|§6]] for engine limit settings.*
+→ *See [[Kill-Switches]] for emergency controls when oversight is insufficient.*
+→ *See [[Cost-Monitoring]] for detailed token cost tracking.*
+→ *See [[Configuration]] for engine limit settings.*
 
 ---
 
-**Complete Lexicon**: For the authoritative technical breakdown, see the main repository [`GLOSSARY.md`](https://github.com/DDS-Solutions/Tadpole-OS/blob/main/docs/GLOSSARY.md). Every `[[Glossary#term|term]]` link on this page resolves to an entry there.
+**Complete Lexicon**: For the authoritative technical breakdown, see the main repository [`GLOSSARY.md`](https://github.com/DDS-Solutions/AI-TadPole-OS/blob/main/docs/GLOSSARY.md). Every `[[term|Glossary#term]]` link on this page resolves to an entry there.
 
 <!-- Last verified against commit 3eef5c2d on 2026-11-02 -->
 [//]: # (wiki-page: Approvals-&-Quotas)
