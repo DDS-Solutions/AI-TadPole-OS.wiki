@@ -78,7 +78,7 @@ This page is the comprehensive reference for all environment variables, feature 
 | Variable | Risk | Type | Default | Description |
 |----------|------|------|---------|-------------|
 | `TADPOLE_ENV` | [RISK: HIGH] | string | `development` | Set to `production` to enforce fail-closed startup (`NEURAL_ADMIN_TOKEN`, `OVERSIGHT_PUBLIC_KEY`, `ALLOWED_ORIGINS`). |
-| `PRIVACY_MODE` | [RISK: HIGH] | boolean | `false` | Routes runner LLM calls to local endpoints and blocks `/v1/engine/live-voice` (`403 Forbidden`); not a host-level egress firewall. |
+| `PRIVACY_MODE` | [RISK: HIGH] | boolean | `false` | Routes runner LLM calls to local endpoints and blocks cloud voice endpoints (`/v1/engine/live-voice`, cloud `/v1/engine/speak`, cloud `/v1/engine/transcribe` — `403 Forbidden`), while permitting strict loopback `LOCAL_WHISPER_URL` / `LOCAL_TTS_URL`; not a host-level egress firewall. |
 | `TADPOLE_ALLOW_LOCAL_HTTP` | [RISK: HIGH] | boolean | `false` | Allows backend Rust SSRF guard to reach local HTTP LLM providers (does not affect browser `SubtleCrypto`). |
 | `AUTO_APPROVE_SAFE_SKILLS` | [RISK: HIGH] | boolean | `false` | Fail-closed by default (`server-rs/src/state/mod.rs`); when explicitly enabled, allows safe read-only operations to bypass the Oversight Queue. |
 | `TADPOLE_TRUST_INTERPRETERS` | [RISK: HIGH] | boolean | `false` | Opt-in allowing agent shell execution of `python`, `node`, `cargo`, `npm`, `pnpm`, `rustc`. |
@@ -146,9 +146,13 @@ This page is the comprehensive reference for all environment variables, feature 
 | `FAILOVER_RED_THRESHOLD` | [RISK: MEDIUM] | number | `5` | Failure count leading to provider offline state. |
 | `FAILOVER_MAX_ATTEMPTS` | [RISK: MEDIUM] | number | `3` | Maximum retry attempts to alternative providers. |
 | `PROVIDER_TIMEOUT_SECS` | [RISK: MEDIUM] | number | `60` | Timeout limit on active model generations. |
-| `PIPER_MODEL_PATH` | [RISK: MEDIUM] | string | `""` | Local path to Piper text-to-speech weights. |
-| `VAD_MODEL_PATH` | [RISK: MEDIUM] | string | `""` | Local path to Silero VAD voice model weights. |
-| `WHISPER_MODEL_PATH` | [RISK: MEDIUM] | string | `""` | Local path to Whisper speech recognition weights. |
+| `PIPER_MODEL_PATH` | [RISK: MEDIUM] | string | `""` | Local path to Piper text-to-speech weights (`--features neural-audio`). |
+| `VAD_MODEL_PATH` | [RISK: MEDIUM] | string | `""` | Local path to Silero VAD voice model weights (`--features neural-audio`). |
+| `WHISPER_MODEL_PATH` | [RISK: MEDIUM] | string | `""` | Local path to Whisper speech recognition weights (`--features neural-audio`). |
+| `LOCAL_WHISPER_URL` | [RISK: MEDIUM] | string | `""` | Strict loopback-only (`localhost`/`127.0.0.1`/`::1`) OpenAI-compatible Whisper STT server URL (e.g., `http://127.0.0.1:8001`). Allowed under `PRIVACY_MODE=true`. |
+| `LOCAL_WHISPER_MODEL` | [RISK: LOW] | string | `whisper-1` | Model name sent to `LOCAL_WHISPER_URL`. |
+| `LOCAL_TTS_URL` | [RISK: MEDIUM] | string | `""` | Strict loopback-only (`localhost`/`127.0.0.1`/`::1`) OpenAI-compatible TTS server URL (e.g., Kokoro-FastAPI or Piper HTTP at `http://127.0.0.1:8880`). Allowed under `PRIVACY_MODE=true`. |
+| `LOCAL_TTS_MODEL` | [RISK: LOW] | string | `kokoro` | Model name sent to `LOCAL_TTS_URL`. |
 
 → *See [[LLM-Providers]] for provider configuration and failover logic.*
 → *See [[RAG-&-Memory]] for LanceDB and vector memory tuning.*
@@ -200,8 +204,9 @@ The CLI scan and drift verification script `parity_guard.py` is invoked directly
 **[Command] Run Parity Guard**
 ```powershell
 python execution/parity_guard.py .
+python execution/parity_guard.py --fix   # or FIX=1 to sync docs/API_REFERENCE.md
 ```
-This utility relies on command-line arguments and does not read any `PARITY_GUARD` environment variables.
+Supports `--fix`, positional `FIX=1`, and `FIX=1` environment variable to regenerate `docs/API_REFERENCE.md` from `docs/openapi.yaml`.
 
 ---
 
