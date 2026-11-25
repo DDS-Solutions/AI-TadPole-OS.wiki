@@ -162,12 +162,14 @@ When an agent exceeds its budget, a `BudgetExhausted` error ([[RunnerError|Gloss
 
 ---
 
-## 4. Safe Execution Mode
+## 4. Execution Modes & Safe Execution
 
-The **Safe Execution** toggle in [[SovereignChat|Chat-&-Voice]] provides an additional layer of control:
+The **3-Mode Execution Selector (`Chat` · `Plan` · `Swarm`)** in [[SovereignChat|Chat-&-Voice]] and Voice Standups controls both tool access and Mission tracking before work ever reaches the Oversight Queue:
 
-- When enabled (`is_safe_mode = true`), **all** tool executions require explicit approval, regardless of the `AUTO_APPROVE_SAFE_SKILLS` setting.
-- Useful for high-stakes operations like financial document processing or contract editing.
+- **`Chat` (`execution_mode: "chat"`)**: Zero tools exposed and no `mission_history` row created — ideal for pure conversational brainstorming before mobilizing agents.
+- **`Plan` (`execution_mode: "plan"`)**: Read-only codebase/knowledge research only — file writes, shell commands, and swarm delegation are blocked, and no `mission_history` row is created.
+- **`Swarm` (`execution_mode: "swarm"`)**: Full tracked Mission lifecycle where hazardous tool executions pass through the Oversight Gate (and **`Launch Swarm`** promotes a `Chat`/`Plan` thread into a tracked Mission via `recent_findings`).
+- **Safe Execution Toggle (`is_safe_mode`)**: Quick-toggles between `Chat` and `Swarm` in the UI (`is_safe_mode = execution_mode !== 'swarm'`). Legacy API payloads setting `safe_mode: true` without `execution_mode` automatically resolve to read-only `plan` mode on the backend.
 
 ---
 

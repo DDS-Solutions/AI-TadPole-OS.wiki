@@ -37,10 +37,21 @@ The primary natural language interface for issuing directives to your virtual de
 
 ### 1.2 Interactive Elements
 
+- **[Selector] 3-Mode Execution Selector (`Chat` · `Plan` · `Swarm`) & `Launch Swarm` Handoff**
+  - *Default state*: `'swarm'` (`execution_mode`, synchronized with `is_safe_mode`).
+  - *Visible location*: Above the input field in `SovereignChat` and below the target selector in `Standups`.
+  - *Observable side effect*:
+    - **`Chat`**: Lightweight conversational brainstorming — zero tools, no `mission_history` row, stays on Slot 1 (unless Privacy Shield enforces a local model).
+    - **`Plan`**: Read-only research — read-only tools only, no `mission_history` row, retains RAG memory.
+    - **`Swarm`**: Full tracked Mission lifecycle (`mission_history`, Flight Recorder dossier, Conductor DAG, Oversight Gate, Agent 99 debrief).
+    - **`Launch Swarm`**: Appears in `Chat`/`Plan` after at least one user/agent turn; switches to `Swarm` and starts a tracked Mission carrying the formatted brainstorm thread via `recent_findings`.
+  - *Keyboard shortcut*: None.
+  - *Missing in build*: Always present.
+
 - **[Toggle] Safe Execution**
-  - *Default state*: `false` (Unchecked, allowing safe-mode execution configurations via `is_safe_mode`).
+  - *Default state*: `false` (`is_safe_mode`, synced with `execution_mode !== 'swarm'`).
   - *Visible location*: Bottom command bar of the `SovereignChat` panel.
-  - *Observable side effect*: When enabled, enforces strict approval requirements, blocking agents from performing modifications without explicit confirmation in the [[Oversight Queue|Approvals-&-Quotas]].
+  - *Observable side effect*: Quick-toggles between `Chat` (tools forbidden) and `Swarm` (active Mission execution). Legacy payloads with `safe_mode: true` and no `execution_mode` default to `plan`.
   - *Keyboard shortcut*: None.
   - *Missing in build*: Always present.
 
@@ -131,6 +142,7 @@ A voice-driven extension providing hands-free inputs and a dedicated "Standup Me
 
 - **Status Header**: Displays connection state (e.g., `SECURE LIVE CHANNEL` vs `Ready for Voice`).
 - **Target Selection Matrix**: A control box for defining voice handshake destinations.
+- **3-Mode Execution Selector (`Chat` · `Plan` · `Swarm`)**: Shared with `SovereignChat` so voice standups can brainstorm in `Chat`/`Plan` (ephemeral, no Mission History row) and promote the spoken thread to a tracked Mission via **`Launch Swarm`**.
 - **Volume Visualizer**: Renders active microphone volume levels.
 
 ### 2.2 Connection Controls

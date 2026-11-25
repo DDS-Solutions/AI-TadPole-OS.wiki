@@ -129,7 +129,7 @@ Each agent operates within strict boundaries:
 - **Workspace Root**: The `env.workspace_root` field in [[RunContext|Glossary#runcontext]] defines the sandbox directory for file operations.
 - **Filesystem Adapter**: A zero-trust adapter (`FilesystemAdapter`) restricts path traversals to prevent escaping the sandbox.
 - **Allowed Files**: Optional whitelist constraints can limit which specific files an agent can access.
-- **Safe Mode**: When `safe_mode` is enabled, hazardous commands/actions require explicit user confirmation.
+- **Execution Modes (`Chat` / `Plan` / `Swarm`) & Safe Mode**: Operators can restrict any chat or voice turn to zero-tool `chat` mode or read-only `plan` mode (no `mission_history` row, mutations and delegation blocked); legacy `safe_mode: true` without `execution_mode` defaults to `plan`. Full tracked `swarm` missions route hazardous actions through explicit Oversight Gate confirmation.
 
 ---
 

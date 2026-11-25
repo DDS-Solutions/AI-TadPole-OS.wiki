@@ -84,6 +84,9 @@ Swarm missions transition through a strict state machine representing different 
 | **Failed** | The swarm encountered a terminal error, exceeded the budget, or reached maximum delegation depth. |
 | **Paused** | Processing is temporarily suspended by the operator or awaiting manual oversight resolution. |
 
+> [!NOTE]
+> **Ephemeral Brainstorming vs. Tracked Missions**: Only **`Swarm` mode** (`execution_mode: "swarm"`) persists rows into `mission_history` and the Flight Recorder. Conversational **`Chat`** (zero tools) and read-only **`Plan`** turns run ephemerally without polluting Mission History until you promote the thread via **`Launch Swarm`** in [[Chat-&-Voice]].
+
 ---
 
 ## 3. Workspace Cluster Limits
