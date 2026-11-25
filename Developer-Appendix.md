@@ -55,8 +55,7 @@ AppState
 ```
 server-rs/
 ├── src/
-│   ├── adapter/           # External environment adapters & Git worktree sandboxing
-│   │   └── worktree.rs    # Ephemeral Git worktree lifecycle isolation
+│   ├── adapter/           # External environment adapters (filesystem, discord, vault)
 │   ├── router.rs          # Axum route definitions (Gateway Pillar, 140+ endpoints)
 │   ├── state/             # AppState and Hub definitions (hubs/, init/, mock.rs)
 │   ├── routes/            # HTTP & WebSocket handler implementations
@@ -78,8 +77,7 @@ server-rs/
 │   │   ├── reaper.rs      # Background actor process supervision & cleanup
 │   │   ├── mcp/           # Native Model Context Protocol (MCP) host
 │   │   ├── capability_map.rs # Swarm tiered capability recruitment index
-│   │   ├── mission.rs     # Swarm mission lifecycle & conductor state
-│   │   ├── blackboard.rs  # Shared blackboard multi-agent coordination
+│   │   ├── mission.rs     # Swarm mission lifecycle, SQLite swarm_context & conductor state
 │   │   ├── anthropic.rs   # Anthropic Claude provider
 │   │   ├── gemini.rs      # Google Gemini provider
 │   │   ├── groq.rs        # Groq LPU provider
@@ -142,9 +140,9 @@ Skills follow the **`agentskills.io`** open specification:
 
 The engine hosts an MCP client and server (`server-rs/src/agent/mcp/`) for external tool aggregation via `RegistryHub::mcp_host`.
 
-### 4.3 Lifecycle Hooks
+### 4.3 Zero-Trust Tool Policy & Approval Gate
 
-Pre/post tool execution hooks are managed by `RegistryHub::hooks` (`HooksManager`), supporting audit inspection, parameter validation, and conditional approvals.
+Tool authorization, static risk inspection, and human approvals are enforced natively in Rust via `SecurityHub` (`PermissionPolicy`, `ShellScanner`, `SkillSpector`, and the Oversight Queue) with cryptographic WAL audit logging.
 
 ### 4.4 Provider SDK & Multi-Model Slots
 
@@ -160,8 +158,8 @@ The long-running workflow scheduling engine, Continuity, executes asynchronous t
 1. `claim_or_skip_job`: Atomic pending job acquisition.
 2. `spawn_heartbeat_keeper`: Non-blocking heartbeat keeper preventing timeout reaping.
 3. `parse_job_execution_config`: Validates mission payload and env settings.
-4. `execute_job_mission`: Dispatches to runner within worktree sandbox.
-5. `finalize_job_execution`: Status persistence, metric emission, and lease release.
+4. `execute_job_mission`: Dispatches to runner within its isolated workspace and budget quotas.
+5. `finalize_job_execution`: Status persistence, metric emission, and claim release.
 
 ### 4.7 Mock SMB Digital Twin Practice Workspaces
 

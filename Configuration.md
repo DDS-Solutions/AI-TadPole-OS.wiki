@@ -82,7 +82,6 @@ This page is the comprehensive reference for all environment variables, feature 
 | `TADPOLE_ALLOW_LOCAL_HTTP` | [RISK: HIGH] | boolean | `false` | Allows backend Rust SSRF guard to reach local HTTP LLM providers (does not affect browser `SubtleCrypto`). |
 | `AUTO_APPROVE_SAFE_SKILLS` | [RISK: HIGH] | boolean | `false` | Fail-closed by default (`server-rs/src/state/mod.rs`); when explicitly enabled, allows safe read-only operations to bypass the Oversight Queue. |
 | `TADPOLE_TRUST_INTERPRETERS` | [RISK: HIGH] | boolean | `false` | Opt-in allowing agent shell execution of `python`, `node`, `cargo`, `npm`, `pnpm`, `rustc`. |
-| `TADPOLE_TRUST_HOOK_SHELLS` | [RISK: HIGH] | boolean | `false` | Opt-in allowing shell hook execution. |
 
 ---
 

@@ -115,7 +115,6 @@ Parameters:
 - skills (`Arc<ScriptSkillsRegistry>`): Definition: Registry for dynamic file-based Skills and Workflows.
 - skill_registry (`Arc<SkillRegistry>`): Definition: Manager for dynamic Skill Manifests (skill.json).
 - mcp_host (`Arc<McpHost>`): Definition: Host for Model Context Protocol (MCP) tool aggregation.
-- hooks (`Arc<HooksManager>`): Definition: Manager for Lifecycle Hooks (Pre/Post tool execution).
 - tool_registry (`Arc<crate::agent::runner::tools::registry::ToolRegistry>`): Definition: Unified registry for all builtin and categorical tools.
 - mission_backlogs (`DashMap<String, Arc<Mutex<MissionBacklog>>>`): Definition: Per-mission backlog queues for pending subtasks generated during conductor execution.
 Return Value: N/A
